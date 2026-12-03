@@ -1,1357 +1,223 @@
 <!DOCTYPE html>
-<html lang="ml">
-<head>
-<meta charset="UTF-8">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&display=swap">
-<link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-title" content="AASTRORIUM">
-<meta name="theme-color" content="#050811">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>ആസ്ട്രോറിയം (AASTRORIUM) — ആസ്ട്രോകേരളയുടെ നക്ഷത്ര നിരീക്ഷണ സഹായി</title>
+<html lang="ml"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>അസ്ട്രോസ്കോപ് — ദൂരദർശിനി വഴികാട്ടി</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#050811">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;700&display=swap">
 <style>
-:root{--bg:#050811;--panel:rgba(11,18,36,.92);--border:rgba(148,163,184,.22);--accent:#38bdf8;--accent2:#fbbf24;--text:#f1f5f9;--muted:#94a3b8}
+:root{--bg:#050811;--p:rgba(11,18,36,.92);--b:rgba(148,163,184,.25);--a:#38bdf8;--g:#fbbf24;--t:#f1f5f9;--m:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:"Noto Sans Malayalam",system-ui,-apple-system,sans-serif;overflow:hidden;height:100dvh;width:100vw;user-select:none;-webkit-user-select:none}
-input{user-select:text;-webkit-user-select:text}
-canvas#sky{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
-.topbar{position:fixed;top:10px;left:10px;right:10px;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none}
-.topbar>*{pointer-events:auto}
-.brand,.csv-bar,.toolbar,.drawer,.info-card{background:var(--panel);border:1px solid var(--border);backdrop-filter:blur(10px)}
-.brand{padding:8px 14px;border-radius:12px}
-.brand h1{font-size:16px;color:var(--accent)}
-.brand small{font-size:11px;color:var(--muted);display:block}
-.csv-bar{display:flex;gap:6px;padding:6px 10px;border-radius:12px;flex:1;max-width:520px}
-.csv-bar input,.drawer input.search{flex:1;width:100%;background:rgba(2,6,23,.85);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:8px;font-size:12px;outline:none}
-.csv-bar input:focus,.drawer input.search:focus{border-color:var(--accent)}
-button{background:rgba(30,41,59,.9);color:var(--text);border:1px solid var(--border);padding:7px 11px;border-radius:8px;font-size:12px;cursor:pointer;white-space:nowrap}
-button:hover{border-color:var(--accent)}
-button.active{background:rgba(56,189,248,.22);border-color:var(--accent);color:var(--accent);font-weight:600}
-button.gold.active{background:rgba(251,191,36,.2);border-color:var(--accent2);color:var(--accent2)}
-.drawer{position:fixed;top:66px;right:10px;bottom:64px;width:310px;max-width:calc(100vw - 20px);border-radius:14px;z-index:25;display:flex;flex-direction:column;overflow:hidden;transition:transform .22s ease}
-.drawer.hidden{transform:translateX(115%);pointer-events:none}
-.drawer-head{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
-.drawer-title{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--accent2)}
-.drawer-actions{display:flex;gap:5px;flex-wrap:wrap}
-.drawer-actions button{padding:4px 8px;font-size:11px}
-.checklist{flex:1;overflow-y:auto;padding:6px 10px}
-.chk-item{display:flex;align-items:center;gap:8px;padding:6px;border-radius:8px;font-size:12px;border-bottom:1px solid rgba(148,163,184,.08)}
-.chk-item input{width:16px;height:16px;accent-color:var(--accent)}
-.chk-label{flex:1;cursor:pointer}
-.chk-label span{color:var(--muted);font-size:11px;display:block}
-.tag{font-size:10px;padding:2px 6px;border-radius:999px;background:rgba(251,191,36,.15);color:var(--accent2)}
-.info-card{position:fixed;left:10px;bottom:64px;max-width:360px;border-radius:14px;padding:12px 14px;z-index:22;font-size:12px;line-height:1.5;display:none}
-.info-card.show{display:block}
-.info-card h3{font-size:15px;color:var(--accent)}
-.info-row{margin-top:4px;color:#cbd5e1}.info-row b{color:var(--accent2)}
-.toolbar{position:fixed;bottom:10px;left:10px;right:10px;z-index:20;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px 10px;border-radius:14px}
-.pan{position:fixed;left:10px;top:66px;width:300px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 140px);overflow-y:auto;background:var(--panel);border:1px solid var(--border);backdrop-filter:blur(10px);border-radius:14px;padding:12px 14px;z-index:24;font-size:12px;line-height:1.6;display:none}
-.pan.show{display:block}
-.pan h3{font-size:14px;color:var(--accent2);margin-bottom:4px}
-.pan table{width:100%;border-collapse:collapse;margin:6px 0}
-.pan td{padding:2px 4px;border-bottom:1px solid rgba(148,163,184,.1)}
-.pan td:first-child{color:var(--accent)}
-.toolbar{bottom:66px}
-.toolbar.hide{display:none}
-.csv-bar.hide{display:none}
-.fab{position:fixed;right:12px;bottom:12px;z-index:30;width:46px;height:46px;border-radius:50%;font-size:20px;padding:0;background:rgba(11,18,36,.95)}
-.pan,.drawer{top:92px}
-.more{margin-top:4px;padding:3px 8px;font-size:11px;color:var(--accent2);border-color:rgba(251,191,36,.4)}
-.infopanel{position:fixed;left:10px;top:108px;width:330px;max-width:calc(100vw - 20px);height:min(520px,calc(100dvh - 200px));z-index:26;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--panel);backdrop-filter:blur(10px)}
-.infopanel.hide{display:none}
-.infopanel iframe{width:100%;height:100%;border:0;background:transparent}
-.toolbar{z-index:28}
-.pan label{display:block;margin:7px 0;color:var(--text)}
-.pan input[type=range]{width:100%}
-.pan input[type=checkbox]{margin-right:6px;accent-color:var(--accent)}
-html.night{filter:sepia(1) saturate(4) hue-rotate(-40deg) brightness(.8)}
-.toolbar{left:8px;right:auto;bottom:auto;top:96px;width:50px;max-height:calc(100dvh - 190px);overflow-y:auto;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:5px;padding:6px}
-.toolbar button{width:36px;height:36px;padding:0;font-size:17px;line-height:1;border-radius:12px;flex:none}
-.brand{padding:5px 10px}.brand h1{font-size:13px}.brand small{font-size:10px}
-.pan{left:68px;width:min(300px,calc(100vw - 80px))}
-.infopanel{left:68px;width:min(330px,calc(100vw - 80px))}
-.drawer{top:118px}
-#hud{position:fixed;top:10px;right:10px;z-index:15;padding:6px 9px;border-radius:10px;background:var(--panel);border:1px solid var(--border);font:10.5px/1.5 system-ui;color:#cbd5e1;pointer-events:none;text-align:right;display:none}
-#hud b{color:var(--accent2);font-weight:600}
-#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:40;padding:6px 12px;border-radius:999px;background:rgba(11,18,36,.95);border:1px solid var(--border);font-size:12px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
-.footer{position:fixed;left:10px;right:70px;bottom:10px;z-index:20;padding:6px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--border);backdrop-filter:blur(10px)}
-.footer .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.footer h1{font-size:13px;color:var(--accent)}
-.footer small{font-size:10px;color:var(--muted)}
-.footer .more{margin:0;padding:2px 8px}
-.footer .copy{margin-top:2px;font-size:10px;line-height:1.4;color:var(--muted)}
-.infopanel{top:auto;bottom:calc(var(--fh,76px) + 18px);height:min(520px,calc(100dvh - var(--fh,76px) - 160px))}
-#toast{bottom:calc(var(--fh,76px) + 18px)}
-.toolbar{max-height:calc(100dvh - var(--fh,76px) - 120px)}
-.footer #hud{position:static;display:none;margin-bottom:4px;padding:0 0 4px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;text-align:left;font-size:10.5px}
-.footer #hud div{display:inline-block;margin-right:10px}
-button,input,select,textarea{font-family:inherit}
-.footer .tag{font-size:11px;color:var(--text);margin-top:1px}
-.info-card{left:66px;max-width:min(360px,calc(100vw - 80px));max-height:48vh;overflow-y:auto}
-.xclose{position:absolute;top:6px;right:8px;padding:2px 9px;font-size:12px;z-index:3}
-.pan table.cal{font-size:11px}.pan table.cal td{padding:3px 3px;vertical-align:top}
-.pan tr.today{background:rgba(56,189,248,.18)}.pan tr.sp td{color:#fbbf24}
-.pan .sec{margin-top:8px;color:var(--accent2);font-weight:700}
-#qbar{display:flex;align-items:center;gap:4px}
-#qbar button{margin:0;padding:0;width:30px;height:28px;font-size:14px;border-radius:9px;line-height:1}
-#clk{display:flex;align-items:center;gap:2px;height:28px;padding:0 3px 0 8px;font-size:11px;white-space:nowrap;border:1px solid var(--border);border-radius:9px;background:rgba(2,6,23,.6);cursor:pointer}
-#clk.shift{color:#fbbf24;border-color:#fbbf24}
-#qbar #clkGear{width:22px;height:22px;border:0;background:none;font-size:13px}
-#searchBtn,#timeBtn,#tonightBtn,#compassBtn{display:none}
-</style>
-</head>
-<body>
-<canvas id="sky"></canvas>
-<div class="topbar">
-  <div class="csv-bar hide" id="csvBar">
-    <input id="csvInput" type="url" placeholder="Google Sheet Published CSV URL ഇവിടെ പേസ്റ്റ് ചെയ്യുക...">
-    <button id="loadCsvBtn" class="active">Load Sheet</button>
-  </div>
+html,body{height:100%;background:var(--bg);color:var(--t);font-family:"Noto Sans Malayalam",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+html.night{filter:sepia(1) saturate(5) hue-rotate(-50deg) brightness(.7)}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.bar{position:fixed;left:8px;right:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;z-index:5}
+#top{top:calc(8px + env(safe-area-inset-top,0px));gap:4px}#top button{padding:7px 8px}#alignBtn{font-size:12px}#bot{bottom:calc(8px + env(safe-area-inset-bottom,0px));flex-direction:column;align-items:stretch}
+button,select,input{background:var(--p);color:var(--t);border:1px solid var(--b);border-radius:10px;padding:8px 11px;font:inherit;font-size:13px}
+button.on{border-color:var(--a);color:var(--a);font-weight:700}
+#alignBtn{border-color:var(--g);color:var(--g);font-weight:700}
+.box{background:var(--p);border:1px solid var(--b);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.6}
+#info b{color:var(--g)}#dd{font-size:17px;font-weight:700;color:var(--a)}
+#msg{position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:6;font-size:22px;font-weight:700;color:var(--g);text-shadow:0 0 8px #000;display:none;text-align:center}
+#help{position:fixed;inset:0;z-index:9;background:rgba(2,6,23,.8);display:flex;align-items:center;justify-content:center}
+#help .box{max-width:min(92vw,430px);max-height:86vh;overflow:auto;padding:16px 18px;user-select:text}
+#help h2{color:var(--g);font-size:17px;margin-bottom:6px}#help li{margin:3px 0 3px 18px}#help small{color:var(--m)}
+#manWin{position:fixed;inset:0;z-index:12;background:rgba(2,6,23,.85);align-items:center;justify-content:center}#manWin .box{position:relative;max-width:min(94vw,520px);max-height:90vh;overflow:auto;padding:16px 18px;user-select:text;-webkit-user-select:text}#manWin h2{color:var(--g);font-size:17px;margin:0 28px 8px 0}#manWin h3{color:var(--a);font-size:14px;margin:10px 0 4px}#manWin li{margin:3px 0 3px 18px}#manWin code{color:var(--g)}#set{position:fixed;right:8px;top:calc(56px + env(safe-area-inset-top,0px));z-index:7;display:none;width:250px}
+#set label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:5px 0}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="bar" id="top">
+ <button id="alignBtn">◎ അലൈൻ</button><button id="fm">−</button><span class="box" id="fov" style="padding:6px 9px">60°</span><button id="fp">+</button>
+ <button id="wp">&lt;</button><button id="wn">&gt;</button><span style="flex:1"></span><button id="hand" title="കൈ / കോമ്പസ്">✋</button><button id="gear">⚙</button><button id="q">❓</button>
 </div>
-<aside class="drawer" id="drawer">
-  <div class="drawer-head">
-    <div class="drawer-title"><span>88 കോൺസ്റ്റലേഷൻ ചെക്ക് ലിസ്റ്റ്</span><span><span id="selectedCount">0 / 88</span> <button id="drawerClose" style="padding:2px 7px;font-size:11px">✕</button></span></div>
-    <div class="drawer-actions">
-      <button id="btnZodiacOnly">12 രാശി</button><button id="btnKeyOnly">പ്രധാനപ്പെട്ടവ</button>
-      <button id="btnAll">എല്ലാം (88)</button><button id="btnClear">ഒഴിവാക്കുക</button>
-    </div>
-    <input class="search" id="searchBox" type="text" placeholder="മലയാളം / ഇംഗ്ലീഷ് / നക്ഷത്രം തിരയുക...">
-  </div>
-  <div class="checklist" id="checklist"></div>
-</aside>
-<div class="info-card" id="infoCard">
-  <div style="display:flex;justify-content:space-between;align-items:center"><h3 id="infoTitle"></h3><button id="closeInfoBtn" style="padding:2px 7px;font-size:11px">✕</button></div>
-  <div class="info-row" id="infoSub"></div><div class="info-row" id="infoNak"></div>
-  <div class="info-row" id="infoStars"></div><div class="info-row" id="infoCoords"></div><div class="info-row" id="infoStory"></div>
+<div class="box" id="set">
+ <label>മാഗ്നിറ്റ്യൂഡ് (നക്ഷത്രം) ≤ <span><button id="smm">−</button> <b id="sm">4</b> <button id="smp">+</button></span></label>
+ <label>DSO ≤ <span><button id="dmm">−</button> <b id="dm">8</b> <button id="dmp">+</button></span></label>
+ <label>രാത്രി (ചുവപ്പ്) മോഡ് <input type="checkbox" id="night"></label>
+ <label>സ്ക്രീൻ ഓൺ ആയിരിക്കട്ടെ <input type="checkbox" id="wake"></label>
+ <label>സ്ഥലം (GPS) <button id="gps">📍 എടുക്കുക</button></label>
+ <div id="loc" style="color:var(--m);font-size:12px"></div>
+ <div id="flt" style="margin:6px 0;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px"><label><input type="checkbox" data-f="ln"> രാശി വരകൾ</label><label><input type="checkbox" data-f="cn"> രാശി പേര്</label><label><input type="checkbox" data-f="nm"> നക്ഷത്ര പേര്</label><label><input type="checkbox" data-f="Oc"> OC</label><label><input type="checkbox" data-f="Gc"> GC</label><label><input type="checkbox" data-f="Ga"> ഗാലക്സി</label><label><input type="checkbox" data-f="Ne"> നെബുല</label></div>
+ <button id="wedit" style="width:100%">📋 കാണേണ്ട വസ്തുക്കളുടെ പട്ടിക മാറ്റുക</button>
+ <button id="reset" style="width:100%;margin-top:6px">↻ അലൈൻമെന്റ് / ലക്ഷ്യം ഒഴിവാക്കുക</button>
+ <button id="sens" style="width:100%;margin-top:6px">സെൻസർ അനുമതി നൽകുക</button>
 </div>
-<div class="infopanel hide" id="infoPanel"><iframe id="infoFrame" title="കൂടുതൽ വിവരങ്ങൾ"></iframe></div>
-<div id="toast"></div>
-<div class="footer" id="footer">
-  <div id="hud"></div><button id="hudX" style="display:none;position:absolute;right:4px;top:2px;padding:0 6px;font-size:11px">✕</button>
-  <div class="row"><h1>ആസ്ട്രോറിയം <span style="font-weight:400">(AASTRORIUM)</span></h1><small id="statusText">Loading...</small><div id="qbar"><div id="clk"><span id="clkT">--:--</span><button id="clkGear" title="സമയം മാറ്റുക">⚙</button></div><button id="qComp" title="കോമ്പസ്">🧭</button><button id="qTon" title="ഇന്ന് രാത്രി ആകാശം">🔭</button><button id="qSrch" title="തിരയുക">🔍</button></div>
-  <button id="moreBtn" class="more">കൂടുതൽ വിവരങ്ങൾ ▴</button></div>
-  <div id="ftExtra"><div class="tag">ആസ്ട്രോകേരളയുടെ നക്ഷത്ര നിരീക്ഷണ സഹായി</div>
-  <div class="copy">© 2026 ആസ്ട്രോ കണ്ണൂർ &nbsp;•&nbsp; പകർപ്പവകാശം സംരക്ഷിതം<br>ആസ്ട്രോ കണ്ണൂരിനു വേണ്ടി നിർമ്മിച്ചത് &nbsp;•&nbsp; നിർമ്മാണം: പ്രഭാകരൻ കോവൂർ</div></div>
+<div id="msg"></div>
+<div class="bar" id="bot">
+ <div class="box" id="info">ലക്ഷ്യം തിരഞ്ഞെടുക്കാൻ ആകാശത്തിൽ ഒരു വസ്തുവിൽ തൊടുക അല്ലെങ്കിൽ താഴെ തിരയുക.</div>
+ <div style="display:flex;gap:6px"><input id="s" list="dl" placeholder="തിരയുക: M42, Sirius, Mars, ഓറിയോൺ…" style="flex:1"><button id="go">പോകൂ</button></div>
+ <datalist id="dl"></datalist>
 </div>
-<button class="fab" id="menuBtn">☰</button>
-<div class="toolbar" id="toolbar">
-  <button id="toggleLinesBtn" class="active">രാശി വരകൾ</button>
-  <button id="toggleArtBtn" class="gold active">ചിത്രം</button>
-  <button id="toggleLabelsBtn" class="active">പേരുകൾ</button>
-  <button id="toggleBodiesBtn" class="gold active">ചന്ദ്രൻ / ഗ്രഹങ്ങൾ</button>
-  <button id="toggleNakBtn" class="gold active">27 നക്ഷത്രം</button>
-  <button id="gpsBtn">ലൊക്കേഷൻ (GPS)</button>
-  <button id="compassBtn">കോമ്പസ്</button>
-  <button id="resetViewBtn">സെന്റർ</button>
-  <button id="toggleFullBtn">പൂർണ്ണ സ്ക്രീൻ</button>
-  <button id="toggleSetBtn">ക്രമീകരണം</button>
-  <button id="toggleCsvBtn">ഷീറ്റ്</button>
-  <button id="togglePanBtn">പഞ്ചാംഗം</button>
-  <button id="toggleDrawerBtn" class="active">ചെക്ക് ലിസ്റ്റ്</button>
-</div>
+<div id="help"><div class="box">
+<div style="text-align:center"><img src="icon-192.png" alt="അസ്ട്രോസ്കോപ്" width="96" height="96"></div><h2>അസ്ട്രോസ്കോപ് — ഉപയോഗിക്കുന്ന വിധം</h2>
+<p>ടെലിസ്കോപ്പിൽ ഫോൺ ഘടിപ്പിച്ച് ഒരു വസ്തുവിൽ നിന്ന് മറ്റൊന്നിലേക്ക് "ഹോപ്പ്" ചെയ്യാനുള്ള വഴികാട്ടി.</p>
+<ul><li>ഫോണിന്റെ <b>മുകൾഭാഗം</b> ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിലേക്കും, സ്ക്രീൻ ട്യൂബിന് സമാന്തരമായും ഘടിപ്പിക്കുക.</li>
+<li>ലക്ഷ്യത്തിനടുത്തുള്ള തിളക്കമുള്ള നക്ഷത്രത്തിലേക്ക് ടെലിസ്കോപ്പ് തിരിച്ച് <b>◎ അലൈൻ</b> അമർത്തി ആ നക്ഷത്രത്തിൽ തൊടുക. 3 സെക്കൻഡ് അനങ്ങാതെ നിർത്തുക.</li>
+<li>ഇനി കാണേണ്ട വസ്തുവിൽ തൊടുക (അല്ലെങ്കിൽ തിരയുക). വരയും താഴത്തെ "ഉയരം / ദിശ" സംഖ്യകളും പൂജ്യത്തോടടുക്കുംവരെ ടെലിസ്കോപ്പ് നീക്കുക.</li>
+<li>ഓരോ പുതിയ ലക്ഷ്യത്തിനും വീണ്ടും അലൈൻ ചെയ്യുക (ഗൈറോ പതുക്കെ തെറ്റും).</li>
+<li>കോമ്പസ് തെറ്റാണെങ്കിൽ ✋ അമർത്തി സ്ക്രീൻ വലിച്ച് ആകാശം തിരിച്ച് അലൈൻ ചെയ്യാം. കോമ്പസ് ശരിയാക്കാൻ ഫോൺ "8" പോലെ വീശുക.</li></ul>
+<p style="margin:8px 0"><button id="hman">📖 പൂർണ്ണ മാന്വൽ</button> <button id="hok" class="on">മനസ്സിലായി</button></p>
+<small>ഗ്രഹ/ചന്ദ്ര സ്ഥാനങ്ങൾ ഏകദേശ കണക്കാണ് (ചന്ദ്രൻ ≈0.3°). ആദ്യം ഓൺലൈനിൽ തുറന്ന് "ഹോം സ്ക്രീനിൽ ചേർക്കുക" ചെയ്താൽ ഓഫ്‌ലൈനും പ്രവർത്തിക്കും. © ആസ്ട്രോ കണ്ണൂർ — പ്രഭാകരൻ കോവൂർ<br>ഈ ആപ്പ് GPL ലൈസൻസിൽ. ആശയം/ഡാറ്റ: AstroHopper (Artyom Beilis), western_constellations_atlas_of_space (GPL), OpenNGC (CC-BY-SA 4.0)</small>
+</div></div>
+<div id="manWin" style="display:none"><div class="box">
+<button id="manX" style="position:absolute;right:8px;top:8px;padding:2px 8px">✕</button>
+<h2>📖 അസ്ട്രോസ്കോപ് മാന്വൽ</h2>
+<h3>പ്രവർത്തനം</h3>
+<ol><li>ആപ്പ് തുറന്ന്, ടെലിസ്കോപ്പിൽ ഘടിപ്പിക്കും മുമ്പ് ഫോൺ "8" പോലെ വീശി കോമ്പസ് ശരിയാക്കുക.</li>
+<li>ഫോണിന്റെ <b>മുകൾഭാഗം</b> ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിലേക്ക് വരണം; ഫോൺ ട്യൂബിനോട് ചേർന്ന് പരന്ന് ഇരിക്കണം. (ക്യാമറ ഉപയോഗിക്കുന്ന സാധാരണ സ്കൈ ആപ്പുകളിൽ നിന്ന് ഇത് വ്യത്യസ്തമാണ്.)</li>
+<li>കാണേണ്ട വസ്തുവിനടുത്തുള്ള, എളുപ്പം തിരിച്ചറിയാവുന്ന തിളക്കമുള്ള നക്ഷത്രത്തിലേക്ക് ടെലിസ്കോപ്പ് തിരിക്കുക. ഉദാ: M41, M47 കാണാൻ സിറിയസ്.</li>
+<li><b>◎ അലൈൻ</b> അമർത്തി ആ നക്ഷത്രത്തിൽ തൊടുക. 3 സെക്കൻഡ് അനങ്ങാതെ നിർത്തുക. "അലൈൻഡ് ✓" കാണിക്കും; മധ്യത്തിലെ ക്രോസ് ടെലിസ്കോപ്പ് നോക്കുന്ന ഭാഗമാണ്.</li>
+<li>കാണേണ്ട വസ്തുവിൽ തൊടുക അല്ലെങ്കിൽ താഴെ തിരയുക. ചുവന്ന വരയും "ഉയരം / ദിശ" വ്യത്യാസവും കാണിക്കും.</li>
+<li>ആ സംഖ്യകൾ പൂജ്യത്തിനടുത്ത് (✓) എത്തുംവരെ ടെലിസ്കോപ്പ് നീക്കുക. ദിശ + ആണെങ്കിൽ ക്ലോക്ക്‌വൈസ് (വലത്തോട്ട്), ഉയരം + ആണെങ്കിൽ മുകളിലേക്ക്.</li>
+<li>അടുത്ത വസ്തുവിന് മുമ്പ് വീണ്ടും അലൈൻ ചെയ്യുക. ഫോണിലെ ഗൈറോ കുറേ നേരം/കുറേ നീക്കങ്ങൾക്ക് ശേഷം കൃത്യത നഷ്ടപ്പെടും.</li></ol>
+<h3>ഐഫോൺ ഉപയോക്താക്കൾ</h3>
+<ul><li>ആപ്പ് തുറന്ന ശേഷം ⚙ → "സെൻസർ അനുമതി നൽകുക" അമർത്തി അനുമതി കൊടുക്കണം (iOS 13+).</li><li>സ്ഥലത്തിന്: Settings → Privacy → Location Services ഓൺ, Safari Websites → "While Using".</li></ul>
+<h3>ഇൻസ്റ്റാൾ ചെയ്യൽ</h3>
+<ul><li>Android Chrome: ⋮ → "Install app" / "Add to Home screen".</li><li>iPhone Safari: Share → "Add to Home Screen".</li><li>ഓഫ്‌ലൈൻ പരിശോധന: എല്ലാ ആപ്പും അടച്ച് ഫ്ലൈറ്റ് മോഡിൽ ഐക്കൺ തൊടുക. ഫോണുകളിൽ ആദ്യ തവണ ഇന്റർനെറ്റ് വേണം.</li></ul>
+<h3>പ്രശ്നപരിഹാരം</h3>
+<ul><li><b>ആകാശം പ്രതീക്ഷിച്ചതിൽ നിന്ന് വ്യത്യസ്തം:</b> ⚙ ൽ സ്ഥലവും ഫോണിലെ സമയവും ശരിയാണോ എന്ന് നോക്കുക; GPS അമർത്തുക.</li>
+<li><b>ഫോൺ നീക്കിയിട്ടും ഒന്നും മാറുന്നില്ല:</b> സെൻസർ അനുമതി നൽകിയോ? മറ്റ് സ്കൈ ആപ്പുകൾ പ്രവർത്തിക്കുന്നുണ്ടോ?</li>
+<li><b>ഉയരം മാത്രം മാറുന്നു / ദിശ ശരിയല്ല:</b> കോമ്പസ് ലഭ്യമല്ലാത്തതാകാം. ✋ അമർത്തി സ്ക്രീൻ വലിച്ച് ദിശ ശരിയാക്കി അലൈൻ ചെയ്യുക.</li>
+<li><b>നക്ഷത്രത്തിലേക്ക് ചൂണ്ടിയിട്ടും ഫോൺ മറ്റൊരിടം കാണിക്കുന്നു:</b> "8" വീശി കോമ്പസ് ശരിയാക്കുക; ➕ അമർത്തി കാഴ്ച (FOV) മാറ്റി നക്ഷത്രം കണ്ടെത്തുക; അല്ലെങ്കിൽ ✋ മാനുവൽ.</li>
+<li><b>സ്ക്രീൻ വേഗം ഇരുളുന്നു:</b> ⚙ → "സ്ക്രീൻ ഓൺ", അല്ലെങ്കിൽ ഫോൺ സ്ലീപ് സമയം കൂട്ടുക.</li>
+<li><b>ദിശ വിചിത്രമായി പിന്നോട്ട് പോകുന്നു:</b> ഗൈറോ കൃത്യത നഷ്ടപ്പെട്ടു. വീണ്ടും ശ്രമിക്കുക; ദിശയിൽ ലക്ഷ്യത്തോട് അടുത്തുള്ള നക്ഷത്രത്തിൽ അലൈൻ ചെയ്യുക; ആദ്യം ഉയരം ശരിയാക്കുക (ഉയരം കൂടുതൽ കൃത്യമാണ്).</li>
+<li><b>പിഞ്ച് ചെയ്യുമ്പോൾ പേജ് മുഴുവൻ വലുതാകുന്നു:</b> ബ്രൗസറിലെ "force zoom" ഓഫ് ചെയ്യുക. ഐഫോണിൽ ഇത് ഒഴിവാക്കാൻ വഴിയില്ല; − / + ബട്ടണുകൾ ഉപയോഗിക്കുക.</li></ul>
+<h3>നിയന്ത്രണങ്ങൾ</h3>
+<ul><li><b>മുകളിൽ ഇടത്:</b> ◎ അലൈൻ (✗ അലൈൻ ചെയ്തിട്ടില്ല, ✓ അലൈൻഡ്), − / + കാഴ്ച (FOV), &lt; &gt; കാണേണ്ട വസ്തുക്കളുടെ പട്ടിക.</li>
+<li><b>മുകളിൽ വലത്:</b> ✋ മാനുവൽ / സെൻസർ മോഡ്, ⚙ ക്രമീകരണം, ❓ സഹായം.</li>
+<li><b>⚙ ക്രമീകരണം:</b> നക്ഷത്ര/DSO മാഗ്നിറ്റ്യൂഡ് പരിധി, ചുവപ്പ് രാത്രി മോഡ്, സ്ക്രീൻ ഓൺ, GPS, രാശി വര/പേര്/നക്ഷത്ര പേര്, OC / GC / ഗാലക്സി / നെബുല ഫിൽട്ടർ, പട്ടിക മാറ്റൽ, ↻ അലൈൻമെന്റ് ഒഴിവാക്കൽ, സെൻസർ അനുമതി.</li>
+<li><b>താഴെ:</b> ലക്ഷ്യത്തിന്റെ വിവരം, ഉയരം/ദിശ വ്യത്യാസം, തിരയൽ (പേര്, M നമ്പർ, NGC നമ്പർ).</li>
+<li><b>ചിഹ്നങ്ങൾ:</b> വെള്ള ഡോട്ട് നക്ഷത്രം; നീല ഡോട്ടഡ് വൃത്തം OC; വൃത്തവും കുരിശും GC; ദീർഘവൃത്തം ഗാലക്സി; ചതുരം നെബുല; മഞ്ഞ ഡോട്ട് ഗ്രഹം/ചന്ദ്രൻ/സൂര്യൻ; ചുവപ്പ് വൃത്തം ലക്ഷ്യം.</li>
+<li>മലയാളം പേര് ഇല്ലാത്ത വസ്തുക്കൾക്ക് ഇംഗ്ലീഷ് പേര് കാണിക്കും.</li></ul>
+<h3>പട്ടിക (Watch list)</h3>
+<p>⚙ → "പട്ടിക മാറ്റുക" ൽ വസ്തുക്കളുടെ പേരുകൾ കോമ ഇട്ട് എഴുതുക, ഉദാ: <code>M31, M64, Albireo, NGC869</code>. പിന്നീട് &lt; &gt; കൊണ്ട് ഓരോന്നായി കാണാം. പട്ടിക ഫോണിൽ സേവ് ആകും.</p>
+<h3>ഇക്വറ്റോറിയൽ മൗണ്ട്</h3>
+<p>ആപ്പ് Alt-Az (ഡോബ്സോണിയൻ പോലുള്ള) മൗണ്ട് ആണ് കരുതുന്നത്. ഇക്വറ്റോറിയൽ മൗണ്ടിൽ ഫോണിന്റെ അക്ഷവും ടെലിസ്കോപ്പിന്റെ അക്ഷവും തമ്മിലുള്ള വ്യത്യാസം (e) കാരണം അധിക പിശക് വരും: ≈ 2e·sin(Δα/2)·sin(δ). ധ്രുവത്തിനടുത്തുള്ള ലക്ഷ്യങ്ങൾക്കും വലിയ RA മാറ്റത്തിനും ഇത് കൂടും.</p>
+<h3>അറിയേണ്ടത്</h3>
+<p>ഗ്രഹ/ചന്ദ്ര സ്ഥാനം ഏകദേശ കണക്കാണ്. ഫോൺ സെൻസർ കൃത്യത പരിമിതമാണ്; അതുകൊണ്ടാണ് ഓരോ ലക്ഷ്യത്തിനും മുമ്പ് അലൈൻ ചെയ്യുന്നത്.</p>
+<p><small>ഈ മാന്വലിന്റെ ഘടന AstroHopper മാന്വൽ (Artyom Beilis, GPL) അടിസ്ഥാനമാക്കി, അസ്ട്രോസ്കോപ്പിനായി മലയാളത്തിൽ എഴുതിയത്. © ആസ്ട്രോ കണ്ണൂർ</small></p>
+</div></div>
+<script src="data.js"></script>
 <script>
-/* എല്ലാ ഉപകരണത്തിലും ഷീറ്റ് ഓട്ടോമാറ്റിക് ആയി വായിക്കാൻ: Publish to web → CSV ലിങ്ക് ഇവിടെ ഇടുക */
-const APP_T0=Date.now();
-/* ഉടനടി അപ്‌ഡേറ്റിന്: Apps Script വെബ് ആപ്പ് (/exec) ലിങ്ക് ഇവിടെ ഇടുക. ഒഴിച്ചിട്ടാൽ താഴത്തെ CSV ഉപയോഗിക്കും */
-const LIVE_CSV="https://script.google.com/macros/s/AKfycbxflTrWDOdRXHFzxSpKrt_Z3K3W6Quo392XsO3RDloS5r9KmlyHWnxBveXpwKF_d3G6yQ/exec";
-const DEFAULT_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vTyuCin4l1V4N-1PrKRTR2S2uhLo5ALpqds1WqUTeuqMPM_WldhwMRlhMYgLaPP3kuCcHZntIYnZPrY/pub?output=csv";
-const _rn=Date.now.bind(Date); let TOFF=0; Date.now=()=>_rn()+TOFF;
-// AASTRORIYAM. Constellation line data: d3-celestial by Olaf Frohn, BSD 3-Clause License, Copyright (c) 2015 Olaf Frohn. https://github.com/ofrohn/d3-celestial
-// ---- ഡാറ്റ (ബിൽഡ് സ്ക്രിപ്റ്റ് ചേർത്തത്): യഥാർത്ഥ നക്ഷത്ര സ്ഥാനങ്ങൾ [RA മണിക്കൂർ, Dec ഡിഗ്രി, മാഗ്നിറ്റ്യൂഡ്, B-V]
-const CON = {"AND":{"en":"Andromeda","c":[0.498,38.14],"l":[[[2.065,42.33],[1.162,35.62],[0.655,30.86],[0.14,29.09]],[[0.953,23.42],[0.789,24.27],[0.643,29.31],[0.655,30.86],[0.615,33.72],[23.636,43.27],[23.032,42.33]],[[23.636,43.27],[23.673,44.33],[23.626,46.46]],[[1.162,35.62],[0.946,38.5],[0.83,41.08],[1.158,47.24],[1.633,48.63]],[[23.673,44.33],[23.767,46.42]]]},"ANT":{"en":"Antlia","c":[10.295,-34.72],"l":[[[9.487,-35.95],[10.453,-31.07],[10.945,-37.14]]]},"APS":{"en":"Apus","c":[16.103,-78.54],"l":[[[14.798,-79.04],[16.339,-78.7],[16.718,-77.52],[16.558,-78.9]]]},"AQR":{"en":"Aquarius","c":[22.387,-7.22],"l":[[[20.795,-9.5],[20.878,-8.98],[21.526,-5.57],[22.096,-0.32],[22.361,-1.39],[22.481,-0.02],[22.589,-0.12],[22.877,-7.58],[23.298,-9.18],[23.157,-21.17]],[[21.526,-5.57],[22.107,-13.87]],[[22.096,-0.32],[22.281,-7.78]],[[22.481,-0.02],[22.421,1.38]],[[23.383,-20.1],[23.298,-9.18],[23.696,-17.82]]]},"AQL":{"en":"Aquila","c":[19.649,5.01],"l":[[[19.771,10.61],[19.846,8.87],[19.922,6.41],[20.188,-0.82],[19.875,1.01],[19.425,3.11],[19.09,13.86],[19.846,8.87],[19.425,3.11],[19.104,-4.88]]]},"ARA":{"en":"Ara","c":[17.242,-55.81],"l":[[[17.423,-56.38],[17.518,-60.68],[16.83,-59.04],[16.977,-55.99],[16.993,-53.16],[17.531,-49.88],[17.422,-55.53]]]},"ARI":{"en":"Aries","c":[2.189,22.7],"l":[[[2.833,27.26],[2.12,23.46],[1.911,20.81],[1.892,19.29]]]},"AUR":{"en":"Auriga","c":[5.463,41.94],"l":[[[5.992,44.95],[5.278,46.0],[5.109,41.23],[4.95,33.17],[5.438,28.61],[5.995,37.21],[5.992,44.95],[5.992,54.28],[5.278,46.0],[5.033,43.82],[5.041,41.08]]]},"BOO":{"en":"Boötes","c":[14.449,32.77],"l":[[[13.788,17.46],[13.911,18.4],[14.261,19.18],[14.53,30.37],[14.535,38.31],[15.032,40.39],[15.258,33.31],[14.75,27.07],[14.261,19.18],[14.686,13.73]],[[14.535,38.31],[14.273,46.09],[14.224,51.79],[14.42,51.85],[14.273,46.09]]]},"CAE":{"en":"Caelum","c":[4.741,-39.86],"l":[[[4.514,-44.95],[4.676,-41.86],[4.701,-37.14],[5.073,-35.48]]]},"CAM":{"en":"Camelopardalis","c":[4.92,65.55],"l":[[[4.955,53.75],[5.057,60.44],[4.901,66.34],[3.839,71.33],[3.825,65.53],[3.484,59.94]],[[4.901,66.34],[6.314,69.32],[7.001,76.98]]]},"CNC":{"en":"Cancer","c":[8.707,17.93],"l":[[[8.975,11.86],[8.745,18.15],[8.721,21.47],[8.778,28.77]],[[8.745,18.15],[8.275,9.19]]]},"CVN":{"en":"Canes Venatici","c":[12.747,39.84],"l":[[[12.933,38.31],[12.562,41.36]]]},"CMA":{"en":"Canis Major","c":[6.914,-21.86],"l":[[[6.378,-17.96],[6.752,-16.72],[7.05,-23.83],[7.14,-26.39],[7.029,-27.93],[6.977,-28.97],[6.339,-30.06]],[[7.402,-29.3],[7.14,-26.39]],[[6.752,-16.72],[6.936,-17.05],[7.063,-15.63],[6.903,-12.04],[6.936,-17.05]]]},"CMI":{"en":"Canis Minor","c":[7.554,6.75],"l":[[[7.655,5.22],[7.453,8.29]]]},"CAP":{"en":"Capricornus","c":[20.947,-18.1],"l":[[[20.294,-12.51],[20.35,-14.78],[20.481,-17.81],[20.768,-25.27],[20.864,-26.92],[21.444,-22.41],[21.784,-16.13],[21.668,-16.66],[21.371,-16.83],[21.099,-17.23],[20.294,-12.51]]]},"CAR":{"en":"Carina","c":[9.628,-59.24],"l":[[[6.629,-43.2],[6.399,-52.7],[9.22,-69.72],[10.229,-70.04],[10.716,-64.39],[10.534,-61.69],[10.285,-61.33],[9.285,-59.28],[8.375,-59.51],[7.946,-52.98],[8.159,-47.34],[8.745,-54.71],[9.285,-59.28]],[[10.716,-64.39],[11.109,-62.42],[11.143,-61.95],[11.21,-60.32],[11.143,-58.98],[10.892,-58.85],[10.534,-61.69]]]},"CAS":{"en":"Cassiopeia","c":[1.022,60.06],"l":[[[1.907,63.67],[1.43,60.24],[0.945,60.72],[0.675,56.54],[0.153,59.15]]]},"CEN":{"en":"Centaurus","c":[13.333,-48.69],"l":[[[11.35,-54.49],[12.139,-50.72],[12.467,-50.23],[12.692,-48.96],[13.665,-53.47],[13.926,-47.29],[13.827,-42.47],[13.825,-41.69],[14.111,-36.37],[14.592,-42.16],[14.986,-42.1]],[[13.825,-41.69],[13.343,-36.71]],[[14.66,-60.84],[13.665,-53.47],[14.064,-60.37]],[[12.467,-50.23],[12.194,-52.37],[11.529,-59.44]]]},"CEP":{"en":"Cepheus","c":[21.906,64.12],"l":[[[20.493,62.99],[20.755,61.84],[21.31,62.59],[21.725,58.78],[22.251,57.04],[22.181,58.2],[22.486,58.42],[22.828,66.2],[23.656,77.63],[21.478,70.56],[21.31,62.59]],[[21.478,70.56],[22.828,66.2]]]},"CET":{"en":"Cetus","c":[2.082,-2.55],"l":[[[2.722,3.24],[2.598,5.59],[2.469,8.46],[2.749,10.11],[2.995,8.91],[3.038,4.09],[2.722,3.24],[2.658,0.33],[2.322,-2.98],[1.858,-10.34],[1.734,-15.94],[0.726,-17.99],[0.324,-8.82],[1.143,-10.18],[1.4,-8.18],[1.858,-10.34]]]},"CHA":{"en":"Chamaeleon","c":[10.758,-78.69],"l":[[[8.309,-76.92],[10.591,-78.61],[10.755,-80.47],[12.306,-79.31],[11.994,-78.22],[10.591,-78.61]]]},"CIR":{"en":"Circinus","c":[15.13,-61.03],"l":[[[15.292,-58.8],[14.708,-64.98],[15.39,-59.32]]]},"COL":{"en":"Columba","c":[5.872,-36.22],"l":[[[6.369,-33.44],[5.849,-35.77],[5.661,-34.07],[5.52,-35.47]],[[5.849,-35.77],[5.986,-42.82]]]},"COM":{"en":"Coma Berenices","c":[12.938,24.56],"l":[[[13.166,17.53],[13.198,27.88],[12.449,28.27]]]},"CRA":{"en":"Corona Austrina","c":[18.998,-39.97],"l":[[[18.979,-37.11],[19.107,-37.06],[19.158,-37.9],[19.167,-39.34],[19.139,-40.5],[19.052,-42.1],[18.826,-43.43],[18.558,-42.31]]]},"CRB":{"en":"Corona Borealis","c":[15.731,28.04],"l":[[[15.549,31.36],[15.464,29.11],[15.578,26.71],[15.712,26.3],[15.827,26.07],[15.96,26.88],[16.024,29.85]]]},"CRV":{"en":"Corvus","c":[12.302,-21.24],"l":[[[12.14,-24.73],[12.169,-22.62],[12.263,-17.54],[12.498,-16.52],[12.573,-23.4],[12.169,-22.62]]]},"CRT":{"en":"Crater","c":[11.432,-16.45],"l":[[[11.611,-9.8],[11.41,-10.86],[11.322,-14.78],[10.996,-18.3],[11.194,-22.83],[11.389,-18.78],[11.415,-17.68],[11.746,-18.35],[11.934,-17.15]],[[11.322,-14.78],[11.415,-17.68]]]},"CRU":{"en":"Crux","c":[12.502,-59.66],"l":[[[12.795,-59.69],[12.252,-58.75]],[[12.443,-63.1],[12.519,-57.11]]]},"CYG":{"en":"Cygnus","c":[20.14,40.33],"l":[[[21.216,30.23],[20.77,33.97],[20.37,40.26],[19.75,45.13],[19.495,51.73],[19.285,53.37]],[[20.691,45.28],[20.37,40.26],[19.938,35.08],[19.512,27.96]]]},"DEL":{"en":"Delphinus","c":[20.661,14.6],"l":[[[20.554,11.3],[20.626,14.6],[20.661,15.91],[20.777,16.12],[20.724,15.07],[20.626,14.6]]]},"DOR":{"en":"Dorado","c":[5.158,-59.11],"l":[[[4.267,-51.49],[4.567,-55.05],[5.56,-62.49],[5.746,-65.74],[5.902,-63.09],[5.56,-62.49],[5.092,-57.47],[4.567,-55.05]]]},"DRA":{"en":"Draco","c":[16.955,63.44],"l":[[[17.892,56.87],[17.943,51.49],[17.507,52.3],[17.538,55.17],[17.892,56.87],[19.209,67.66],[18.346,71.34],[17.146,65.71],[16.4,61.51],[16.031,58.57],[15.415,58.97],[14.073,64.38],[12.558,69.79],[11.523,69.33]],[[18.346,71.34],[18.351,72.73]],[[19.209,67.66],[19.803,70.27]]]},"EQU":{"en":"Equuleus","c":[21.226,8.46],"l":[[[21.264,5.25],[21.241,10.01],[21.172,10.13]]]},"ERI":{"en":"Eridanus","c":[3.475,-25.97],"l":[[[5.131,-5.09],[4.758,-3.25],[4.605,-3.35],[4.198,-6.84],[3.967,-13.51],[3.769,-12.1],[3.721,-9.76],[3.549,-9.46],[2.94,-8.9],[2.735,-13.86],[2.752,-18.57],[3.04,-23.62],[3.325,-21.76],[3.563,-21.63],[3.781,-23.25],[4.593,-30.56],[4.401,-34.02],[4.298,-33.8],[3.824,-36.2],[3.618,-40.27],[3.332,-43.07],[2.971,-40.3],[2.678,-39.86],[2.45,-47.7],[2.275,-51.51],[1.933,-51.61],[1.629,-57.24]]]},"FOR":{"en":"Fornax","c":[2.698,-30.23],"l":[[[3.201,-28.99],[2.818,-32.41],[2.075,-29.3]]]},"GEM":{"en":"Gemini","c":[7.07,22.89],"l":[[[6.248,22.51],[6.383,22.51],[6.732,25.13],[7.186,30.25],[7.577,31.89],[7.755,28.03],[7.599,26.9],[7.335,21.98],[7.068,20.57],[6.629,16.4],[6.755,12.9]],[[7.335,21.98],[7.302,16.54]]]},"GRU":{"en":"Grus","c":[22.463,-45.03],"l":[[[23.015,-52.75],[22.809,-51.32],[22.711,-46.88],[22.496,-43.75],[22.137,-46.96],[22.711,-46.88]],[[22.488,-43.5],[22.26,-41.35],[22.102,-39.54],[21.899,-37.36]]]},"HER":{"en":"Hercules","c":[16.968,32.46],"l":[[[16.365,19.15],[16.504,21.49],[16.688,31.6],[16.715,38.92],[16.568,42.44],[16.329,46.31],[16.146,44.93],[15.878,42.45]],[[16.688,31.6],[17.005,30.93]],[[16.715,38.92],[17.251,36.81]],[[17.938,37.25],[17.395,37.15],[17.251,36.81],[17.005,30.93],[17.251,24.84],[17.774,27.72],[17.963,29.25],[18.126,28.76]],[[17.244,14.39],[16.504,21.49]]]},"HOR":{"en":"Horologium","c":[3.047,-54.0],"l":[[[4.233,-42.29],[2.709,-50.8],[2.623,-52.54],[2.678,-54.55],[3.06,-59.74],[2.98,-64.07]]]},"HYA":{"en":"Hydra","c":[10.349,-9.17],"l":[[[8.78,6.42],[8.807,5.84],[8.72,3.4],[8.646,3.34],[8.628,5.7],[8.78,6.42],[8.923,5.95],[9.239,2.31],[9.664,-1.14],[9.46,-8.66],[9.858,-14.85],[10.176,-12.35],[10.435,-16.84],[10.827,-16.19],[11.55,-31.86],[11.882,-33.91],[13.315,-23.17],[14.106,-26.68],[14.838,-27.96]]]},"HYI":{"en":"Hydrus","c":[2.189,-69.61],"l":[[[0.429,-77.25],[3.787,-74.24],[2.66,-68.27],[2.362,-68.66],[1.916,-67.65],[1.98,-61.57]]]},"IND":{"en":"Indus","c":[21.032,-52.23],"l":[[[20.626,-47.29],[20.734,-51.92],[20.913,-58.45],[21.965,-54.99],[21.331,-53.45],[20.626,-47.29]]]},"LAC":{"en":"Lacerta","c":[22.437,46.18],"l":[[[22.393,52.23],[22.522,50.28],[22.492,47.71],[22.35,46.54],[22.508,43.12],[22.675,44.28],[22.492,47.71],[22.409,49.48],[22.393,52.23]],[[22.508,43.12],[22.231,39.71],[22.266,37.75]]]},"LEO":{"en":"Leo","c":[10.48,18.55],"l":[[[10.14,11.97],[10.122,16.76],[10.333,19.84],[11.235,20.52],[11.818,14.57],[11.237,15.43],[10.14,11.97]],[[10.333,19.84],[10.278,23.42],[9.879,26.01],[9.764,23.77]]]},"LMI":{"en":"Leo Minor","c":[10.267,35.27],"l":[[[10.124,35.24],[10.432,33.8],[10.889,34.21],[10.465,36.71],[10.124,35.24],[9.57,36.4]]]},"LEP":{"en":"Lepus","c":[5.542,-17.23],"l":[[[6.103,-14.94],[5.94,-14.17],[5.783,-14.82],[5.546,-17.82],[5.216,-16.21],[5.091,-22.37],[5.471,-20.76],[5.741,-22.45],[5.855,-20.88]],[[5.221,-12.94],[5.216,-16.21],[5.326,-13.18]]]},"LIB":{"en":"Libra","c":[15.312,-19.28],"l":[[[15.068,-25.28],[14.848,-16.04],[15.283,-9.38],[15.592,-14.79],[15.617,-28.14],[15.644,-29.78]],[[14.848,-16.04],[15.592,-14.79]]]},"LUP":{"en":"Lupus","c":[15.46,-41.31],"l":[[[15.849,-33.63],[15.663,-34.41],[15.363,-36.26],[15.356,-40.65],[14.976,-43.13],[14.699,-47.39],[15.205,-52.1],[15.309,-47.88],[15.378,-44.69],[15.586,-41.17],[16.002,-38.4],[16.11,-36.8]],[[15.356,-40.65],[15.586,-41.17]]]},"LYN":{"en":"Lynx","c":[8.112,46.11],"l":[[[6.327,59.01],[6.955,58.42],[7.445,49.21],[8.381,43.19],[9.011,41.78],[9.314,36.8],[9.351,34.39]]]},"LYR":{"en":"Lyra","c":[18.79,36.77],"l":[[[18.746,37.61],[18.74,39.61],[18.616,38.78],[18.746,37.61],[18.908,36.9],[18.982,32.69],[18.835,33.36],[18.746,37.61]]]},"MEN":{"en":"Mensa","c":[5.417,-74.34],"l":[[[6.171,-74.75],[5.531,-76.34],[4.92,-74.94],[5.045,-71.31]]]},"MIC":{"en":"Microscopium","c":[21.023,-36.13],"l":[[[20.833,-33.78],[20.808,-43.99],[21.346,-40.81],[21.299,-32.17],[21.022,-32.26],[20.833,-33.78]]]},"MON":{"en":"Monoceros","c":[6.938,-0.26],"l":[[[7.687,-9.55],[8.143,-2.98],[7.198,-0.49],[6.48,-7.03],[6.248,-6.27]],[[7.198,-0.49],[6.798,2.41],[6.396,4.59],[6.548,7.33],[6.683,9.9]]]},"MUS":{"en":"Musca","c":[12.52,-69.25],"l":[[[11.76,-66.73],[12.293,-67.96],[12.62,-69.14],[12.771,-68.11],[13.038,-71.55],[12.541,-72.13],[12.62,-69.14]]]},"NOR":{"en":"Norma","c":[16.211,-47.46],"l":[[[16.108,-45.17],[16.453,-47.55],[16.331,-50.16],[16.054,-49.23],[16.108,-45.17]]]},"OCT":{"en":"Octans","c":[18.339,-81.53],"l":[[[14.449,-83.67],[22.768,-81.38],[21.691,-77.39],[14.449,-83.67]]]},"OPH":{"en":"Ophiuchus","c":[17.0,-7.95],"l":[[[17.984,-9.77],[17.798,2.71],[17.725,4.57],[17.582,12.56],[16.961,9.38],[16.515,1.98],[16.239,-3.69],[16.305,-4.69],[16.619,-10.57],[17.173,-15.72]],[[16.961,9.38],[16.619,-10.57],[16.519,-16.61],[16.45,-18.46],[16.402,-20.04],[16.426,-23.45]],[[17.725,4.57],[17.173,-15.72],[17.367,-25.0],[17.456,-29.87]]]},"ORI":{"en":"Orion","c":[5.446,6.46],"l":[[[6.126,14.77],[5.906,20.28],[6.065,20.14],[6.199,14.21],[6.04,9.65],[5.92,7.41],[5.419,6.35],[4.915,10.15]],[[4.976,1.71],[4.904,2.44],[4.853,5.61],[4.831,6.96],[4.844,8.9],[4.915,10.15],[4.94,13.51],[5.076,15.4],[5.162,15.6]],[[5.242,-8.2],[5.408,-2.4],[5.533,-0.3],[5.419,6.35],[5.586,9.93],[5.92,7.41],[5.679,-1.94],[5.796,-9.67]],[[5.679,-1.94],[5.604,-1.2],[5.533,-0.3]]]},"PAV":{"en":"Pavo","c":[19.582,-65.19],"l":[[[20.427,-56.74],[20.749,-66.2],[20.145,-66.18],[18.87,-62.19],[18.387,-61.49],[18.143,-63.67],[17.762,-64.72],[18.717,-71.43],[20.01,-72.91],[20.749,-66.2],[21.441,-65.37]]]},"PEG":{"en":"Pegasus","c":[22.773,20.78],"l":[[[22.166,33.18],[22.717,30.22],[23.063,28.08],[0.14,29.09],[0.221,15.18],[23.079,15.21],[22.778,12.17],[22.691,10.83],[22.17,6.2],[21.736,9.88]],[[23.079,15.21],[23.063,28.08],[22.833,24.6],[22.776,23.57],[22.117,25.35],[21.744,25.64]]]},"PER":{"en":"Perseus","c":[3.368,45.0],"l":[[[3.739,32.29],[3.902,31.88],[3.983,35.79],[3.964,40.01],[3.753,42.58],[3.715,47.79],[3.608,48.19],[3.405,49.86],[3.08,53.51],[2.845,55.9],[2.904,52.76],[3.151,49.61],[3.158,44.86],[3.136,40.96],[3.188,39.61],[3.086,38.84],[2.979,39.66],[2.994,41.03],[3.136,40.96]],[[4.11,50.35],[4.248,48.41],[4.144,47.71],[3.715,47.79]],[[3.151,49.61],[2.737,49.23],[1.728,50.69]]]},"PHE":{"en":"Phoenix","c":[0.921,-46.43],"l":[[[0.438,-42.31],[1.101,-46.72],[1.473,-43.32],[1.521,-49.07],[1.14,-55.25],[1.101,-46.72],[0.157,-45.75],[0.438,-42.31]]]},"PIC":{"en":"Pictor","c":[6.14,-56.39],"l":[[[6.803,-61.94],[5.83,-56.17],[5.788,-51.07]]]},"PSC":{"en":"Pisces","c":[0.574,9.58],"l":[[[1.229,24.58],[1.194,30.09],[1.324,27.26],[1.229,24.58],[1.191,21.03],[1.525,15.35],[1.757,9.16],[2.034,2.76],[1.893,3.19],[1.691,5.49],[1.503,6.14],[1.229,7.58],[1.049,7.89],[0.811,7.59],[23.989,6.86],[23.666,5.63],[23.466,6.38],[23.339,5.38],[23.286,3.28],[23.449,1.26],[23.701,1.78],[23.773,3.49],[23.666,5.63]],[[23.286,3.28],[23.065,3.82]]]},"PSA":{"en":"Piscis Austrinus","c":[22.447,-31.14],"l":[[[22.678,-27.04],[22.961,-29.62],[22.932,-32.54],[22.875,-32.88],[22.525,-32.35],[22.14,-32.99],[21.749,-33.03],[21.796,-30.9],[22.14,-32.99],[22.678,-27.04]]]},"PUP":{"en":"Puppis","c":[7.708,-31.0],"l":[[[6.629,-43.2],[7.286,-37.1],[7.59,-28.37],[7.647,-26.8],[7.822,-24.86],[7.948,-22.88],[8.126,-24.3],[8.06,-40.0],[8.159,-47.34]],[[7.822,-24.86],[7.801,-25.94],[7.73,-28.95],[7.59,-28.37]]]},"PYX":{"en":"Pyxis","c":[8.574,-34.05],"l":[[[8.06,-40.0],[8.668,-35.31],[8.727,-33.19],[8.842,-27.71]]]},"RET":{"en":"Reticulum","c":[4.094,-62.09],"l":[[[4.24,-62.47],[4.275,-59.3],[3.979,-61.4],[3.737,-64.81],[4.24,-62.47]]]},"SGE":{"en":"Sagitta","c":[19.782,18.41],"l":[[[19.668,18.01],[19.79,18.53],[19.979,19.49]],[[19.684,17.48],[19.79,18.53]]]},"SGR":{"en":"Sagittarius","c":[18.99,-27.64],"l":[[[18.294,-36.76],[18.403,-34.38],[18.35,-29.83],[18.466,-25.42],[18.229,-21.06]],[[19.377,-44.46],[19.398,-40.62],[19.044,-29.88],[18.761,-26.99],[18.466,-25.42]],[[19.921,-41.87],[19.996,-35.28],[19.931,-26.3],[19.612,-24.88],[19.421,-24.51],[19.259,-25.26],[18.921,-26.3],[18.761,-26.99],[18.35,-29.83],[18.097,-30.42],[18.403,-34.38],[19.044,-29.88],[19.116,-27.67],[18.921,-26.3],[19.078,-21.74],[19.163,-21.02],[19.294,-18.95],[19.361,-17.85],[19.362,-15.96]],[[19.078,-21.74],[18.962,-21.11],[18.903,-22.74],[18.921,-26.3]]]},"SCO":{"en":"Scorpius","c":[16.801,-32.57],"l":[[[15.981,-26.11],[16.006,-22.62],[16.091,-19.81]],[[16.006,-22.62],[16.353,-25.59],[16.49,-26.43],[16.598,-28.22],[16.836,-34.29],[16.865,-38.05],[16.91,-42.36],[17.203,-43.24],[17.622,-43.0],[17.793,-40.13],[17.708,-39.03],[17.56,-37.1]]]},"SCL":{"en":"Sculptor","c":[23.914,-31.96],"l":[[[0.977,-29.36],[23.815,-28.13],[23.314,-32.53],[23.55,-37.82]]]},"SCT":{"en":"Scutum","c":[18.63,-8.97],"l":[[[18.587,-8.24],[18.786,-4.75],[18.705,-9.05],[18.487,-14.57],[18.587,-8.24]]]},"SER":{"en":"Serpens Cauda","c":[16.701,3.62],"l":[[[15.77,15.42],[15.693,19.67],[15.812,18.14],[15.941,15.66],[15.77,15.42],[15.58,10.54],[15.738,6.43],[15.847,4.48],[16.239,-3.69]],[[17.173,-15.72],[17.626,-15.4],[17.984,-9.77],[18.051,-8.18],[18.355,-2.9],[18.937,4.2]]]},"SEX":{"en":"Sextans","c":[10.251,-2.96],"l":[[[10.132,-0.37],[9.875,-8.11],[10.491,-2.74],[10.505,-0.64]]]},"TAU":{"en":"Taurus","c":[4.261,14.11],"l":[[[5.627,21.14],[4.599,16.51],[4.478,15.87],[4.33,15.63],[4.382,17.54],[4.477,19.18],[5.438,28.61]],[[4.33,15.63],[4.011,12.49],[3.453,9.73],[4.053,5.99]],[[3.453,9.73],[3.414,9.03],[3.615,0.4]]]},"TEL":{"en":"Telescopium","c":[18.373,-47.0],"l":[[[18.187,-45.95],[18.45,-45.97],[18.481,-49.07]]]},"TRI":{"en":"Triangulum","c":[2.054,32.0],"l":[[[1.885,29.58],[2.159,34.99],[2.289,33.85],[1.885,29.58]]]},"TRA":{"en":"Triangulum Australe","c":[16.214,-67.54],"l":[[[16.811,-69.03],[15.919,-63.43],[15.315,-68.68],[16.811,-69.03]]]},"TUC":{"en":"Tucana","c":[23.317,-62.45],"l":[[[22.308,-60.26],[23.29,-58.24],[0.526,-62.96],[0.335,-64.87],[23.999,-65.58],[22.456,-64.97],[22.308,-60.26]]]},"UMA":{"en":"Ursa Major","c":[10.987,51.55],"l":[[[12.257,57.03],[11.062,61.75],[11.031,56.38],[11.897,53.69],[12.257,57.03],[12.9,55.96],[13.399,54.93],[13.792,49.31]],[[11.897,53.69],[11.768,47.78],[11.308,33.09],[11.303,31.53]],[[11.768,47.78],[11.161,44.5],[10.372,41.5]],[[11.161,44.5],[10.285,42.91]],[[11.062,61.75],[9.525,63.06],[8.504,60.72],[9.85,59.04],[11.031,56.38]],[[11.031,56.38],[9.868,54.06],[9.548,51.68],[8.987,48.04]],[[9.06,47.16],[9.548,51.68]]]},"UMI":{"en":"Ursa Minor","c":[17.348,79.4],"l":[[[15.734,77.79],[16.292,75.76],[15.345,71.83],[14.845,74.16],[15.734,77.79],[16.766,82.04],[17.537,86.59],[2.53,89.26]]]},"VEL":{"en":"Vela","c":[9.486,-48.38],"l":[[[8.745,-54.71],[9.369,-55.01],[9.948,-54.57],[10.779,-49.42],[10.246,-42.12],[9.512,-40.47],[9.133,-43.43],[8.159,-47.34]]]},"VIR":{"en":"Virgo","c":[13.227,-0.8],"l":[[[11.764,6.53],[11.845,1.76],[12.332,-0.67],[12.694,-1.45],[13.166,-5.54],[13.42,-11.16],[14.267,-6.0],[14.718,-5.66]],[[13.036,10.96],[12.927,3.4],[12.694,-1.45]],[[13.166,-5.54],[13.578,-0.6],[14.027,1.54],[14.771,1.89]]]},"VOL":{"en":"Volans","c":[8.172,-67.81],"l":[[[9.041,-66.4],[8.429,-66.14],[8.132,-68.62],[7.281,-67.96],[7.146,-70.5],[8.132,-68.62],[9.041,-66.4]]]},"VUL":{"en":"Vulpecula","c":[19.784,25.14],"l":[[[19.27,21.39],[19.478,24.66],[19.891,24.08],[20.018,27.75],[20.263,27.81]]]}};
-const STARS = [[6.752,-16.72,-1.4,0.0],[6.399,-52.7,-0.6,0.2],[14.261,19.18,-0.1,1.2],[14.66,-60.83,-0.0,0.7],[18.616,38.78,0.0,-0.0],[5.278,46.0,0.1,0.8],[5.242,-8.2,0.2,-0.0],[7.655,5.22,0.4,0.4],[1.629,-57.24,0.5,-0.2],[5.92,7.41,0.5,1.5],[14.064,-60.37,0.6,-0.2],[12.443,-63.1,0.8,-0.2],[19.846,8.87,0.8,0.2],[4.599,16.51,0.9,1.5],[13.42,-11.16,1.0,-0.2],[16.49,-26.43,1.1,1.9],[7.755,28.03,1.2,1.0],[12.795,-59.69,1.2,-0.2],[20.691,45.28,1.2,0.1],[22.961,-29.62,1.2,0.1],[10.14,11.97,1.4,-0.1],[14.66,-60.84,1.4,0.9],[6.977,-28.97,1.5,-0.2],[5.419,6.35,1.6,-0.2],[5.438,28.61,1.6,-0.1],[7.577,31.89,1.6,0.0],[12.519,-57.11,1.6,1.6],[17.56,-37.1,1.6,-0.2],[5.604,-1.2,1.7,-0.2],[5.679,-1.94,1.7,-0.2],[9.22,-69.72,1.7,0.1],[22.137,-46.96,1.7,-0.1],[3.405,49.86,1.8,0.5],[7.14,-26.39,1.8,0.7],[8.159,-47.34,1.8,-0.1],[11.062,61.75,1.8,1.1],[12.9,55.96,1.8,-0.0],[18.403,-34.38,1.8,-0.0],[5.992,44.95,1.9,0.1],[6.629,16.4,1.9,0.0],[8.375,-59.51,1.9,1.2],[8.745,-54.71,1.9,0.0],[13.792,49.31,1.9,-0.1],[16.811,-69.03,1.9,1.4],[17.622,-43.0,1.9,0.4],[20.427,-56.74,1.9,-0.1],[0.726,-17.99,2.0,1.0],[2.12,23.46,2.0,1.2],[2.53,89.26,2.0,0.6],[6.378,-17.96,2.0,-0.2],[9.46,-8.66,2.0,1.4],[10.333,19.84,2.0,1.1],[18.921,-26.3,2.0,-0.1],[0.14,29.09,2.1,-0.0],[0.945,60.72,2.1,-0.0],[1.162,35.62,2.1,1.6],[2.065,42.33,2.1,1.4],[3.136,40.96,2.1,-0.0],[5.796,-9.67,2.1,-0.2],[11.818,14.57,2.1,0.1],[14.111,-36.37,2.1,1.0],[14.845,74.16,2.1,1.5],[17.582,12.56,2.1,0.2],[22.711,-46.88,2.1,1.6],[0.675,56.54,2.2,1.2],[5.533,-0.3,2.2,-0.2],[8.06,-40.0,2.2,-0.3],[9.133,-43.43,2.2,1.7],[9.285,-59.28,2.2,0.2],[12.692,-48.96,2.2,-0.0],[13.399,54.93,2.2,0.1],[15.578,26.71,2.2,0.0],[17.943,51.49,2.2,1.5],[20.37,40.26,2.2,0.7],[0.153,59.15,2.3,0.4],[11.031,56.38,2.3,0.0],[13.665,-53.47,2.3,-0.2],[14.592,-42.16,2.3,-0.2],[14.699,-47.39,2.3,-0.2],[16.006,-22.62,2.3,-0.1],[16.836,-34.29,2.3,1.1],[0.438,-42.31,2.4,1.1],[11.897,53.69,2.4,0.0],[14.75,27.07,2.4,1.0],[17.173,-15.72,2.4,0.1],[17.708,-39.03,2.4,-0.2],[21.736,9.88,2.4,1.5],[23.063,28.08,2.4,1.7],[3.038,4.09,2.5,1.6],[7.402,-29.3,2.5,-0.1],[9.369,-55.01,2.5,-0.1],[13.926,-47.29,2.5,-0.2],[16.619,-10.57,2.5,0.0],[20.77,33.97,2.5,1.0],[21.31,62.59,2.5,0.3],[23.079,15.21,2.5,-0.0],[1.911,20.81,2.6,0.2],[5.546,-17.82,2.6,0.2],[5.661,-34.07,2.6,-0.1],[5.995,37.21,2.6,-0.1],[11.235,20.52,2.6,0.1],[12.139,-50.72,2.6,-0.1],[12.263,-17.54,2.6,-0.1],[12.573,-23.4,2.6,0.9],[15.283,-9.38,2.6,-0.1],[15.738,6.43,2.6,1.2],[16.091,-19.81,2.6,-0.1],[19.044,-29.88,2.6,0.1],[1.43,60.24,2.7,0.2],[4.95,33.17,2.7,1.5],[7.286,-37.1,2.7,1.6],[10.716,-64.39,2.7,-0.2],[10.779,-49.42,2.7,0.9],[12.62,-69.14,2.7,-0.2],[12.694,-1.45,2.7,0.4],[13.911,18.4,2.7,0.6],[14.976,-43.13,2.7,-0.2],[16.239,-3.69,2.7,1.6],[16.4,61.51,2.7,0.9],[17.513,-37.3,2.7,-0.2],[18.35,-29.83,2.7,1.4],[19.771,10.61,2.7,1.5],[0.221,15.18,2.8,-0.2],[0.429,-77.25,2.8,0.6],[3.902,31.88,2.8,0.3],[5.131,-5.09,2.8,0.2],[5.471,-20.76,2.8,0.8],[5.591,-5.91,2.8,-0.2],[8.126,-24.3,2.8,0.5],[12.252,-58.75,2.8,-0.2],[13.343,-36.71,2.8,0.1],[14.848,-16.04,2.8,0.1],[15.586,-41.17,2.8,-0.2],[15.919,-63.43,2.8,0.3],[16.504,21.49,2.8,0.9],[16.598,-28.22,2.8,-0.2],[16.688,31.6,2.8,0.7],[17.244,14.39,2.8,1.2],[17.422,-55.53,2.8,1.5],[17.507,52.3,2.8,1.0],[17.531,-49.88,2.8,-0.1],[17.725,4.57,2.8,1.2],[18.466,-25.42,2.8,1.0],[1.98,-61.57,2.9,0.3],[2.971,-40.3,2.9,0.1],[3.08,53.51,2.9,0.7],[3.791,24.11,2.9,-0.1],[3.964,40.01,2.9,-0.2],[6.383,22.51,2.9,1.6],[6.832,-50.61,2.9,1.2],[7.453,8.29,2.9,-0.1],[9.785,-65.07,2.9,0.3],[12.498,-16.52,2.9,-0.0],[12.934,38.32,2.9,-0.1],[13.036,10.96,2.9,0.9],[15.315,-68.68,2.9,0.0],[15.981,-26.11,2.9,-0.2],[16.353,-25.59,2.9,0.3],[19.163,-21.02,2.9,0.4],[19.75,45.13,2.9,-0.0],[21.526,-5.57,2.9,0.8],[21.784,-16.13,2.9,0.2],[22.308,-60.26,2.9,1.4],[22.717,30.22,2.9,0.9],[2.159,34.99,3.0,0.1],[3.715,47.79,3.0,-0.1],[3.967,-13.51,3.0,1.6],[5.033,43.82,3.0,0.5],[5.627,21.14,3.0,-0.1],[6.339,-30.06,3.0,-0.2],[7.05,-23.83,3.0,-0.1],[9.764,23.77,3.0,0.8],[11.161,44.5,3.0,1.1],[12.169,-22.62,3.0,1.3],[12.771,-68.11,3.0,-0.2],[13.315,-23.17,3.0,0.9],[14.535,38.31,3.0,0.2],[15.345,71.83,3.0,0.1],[16.865,-38.05,3.0,-0.2],[17.793,-40.13,3.0,0.5],[18.097,-30.42,3.0,1.0],[19.09,13.86,3.0,0.0],[19.512,27.96,3.0,1.1],[20.35,-14.78,3.0,0.8],[21.899,-37.36,3.0,-0.1],[22.096,-0.32,3.0,1.0],[5.849,-35.77,3.1,1.1],[6.732,25.13,3.1,1.4],[8.923,5.95,3.1,1.0],[8.987,48.04,3.1,0.2],[9.351,34.39,3.1,1.6],[10.372,41.5,3.1,1.6],[10.827,-16.19,3.1,1.2],[11.596,-63.02,3.1,-0.0],[14.986,-42.1,3.1,-0.2],[16.977,-55.99,3.1,1.6],[17.251,24.84,3.1,0.1],[18.294,-36.76,3.1,1.6],[19.209,67.66,3.1,1.0],[20.626,-47.29,3.1,1.0],[4.831,6.96,3.2,0.5],[5.091,-22.37,3.2,1.5],[5.109,41.23,3.2,-0.1],[6.629,-43.2,3.2,-0.1],[6.803,-61.94,3.2,0.2],[7.487,-43.3,3.2,1.5],[9.52,-57.03,3.2,1.5],[9.548,51.68,3.2,0.5],[14.106,-26.68,3.2,1.1],[14.708,-64.98,3.2,0.3],[15.068,-25.28,3.2,1.7],[15.356,-40.65,3.2,-0.2],[16.305,-4.69,3.2,1.0],[16.961,9.38,3.2,1.2],[17.146,65.71,3.2,-0.1],[17.251,36.81,3.2,1.4],[17.831,-37.04,3.2,1.2],[18.355,-2.9,3.2,0.9],[18.761,-26.99,3.2,-0.1],[18.982,32.69,3.2,-0.0],[20.188,-0.82,3.2,-0.1],[21.216,30.23,3.2,1.0],[21.478,70.56,3.2,-0.2],[23.656,77.63,3.2,1.0],[0.655,30.86,3.3,1.3],[1.101,-46.72,3.3,0.9],[3.086,38.84,3.3,1.5],[3.787,-74.24,3.3,1.6],[4.24,-62.47,3.3,0.9],[4.567,-55.05,3.3,-0.1],[5.216,-16.21,3.3,-0.1],[6.248,22.51,3.3,1.6],[7.822,-24.86,3.3,1.2],[10.229,-70.04,3.3,-0.1],[10.534,-61.69,3.3,-0.1],[11.237,15.43,3.3,-0.0],[12.257,57.03,3.3,0.1],[15.415,58.97,3.3,1.2],[17.203,-43.24,3.3,0.4],[17.367,-25.0,3.3,-0.2],[17.423,-56.38,3.3,-0.1],[17.984,-9.77,3.3,1.0],[19.116,-27.67,3.3,1.2],[22.911,-15.82,3.3,0.1],[1.473,-43.32,3.4,1.5],[1.885,29.58,3.4,0.5],[1.907,63.67,3.4,-0.1],[4.011,12.49,3.4,-0.1],[4.478,15.87,3.4,0.2],[5.408,-2.4,3.4,-0.2],[5.586,9.93,3.4,-0.2],[6.755,12.9,3.4,0.4],[8.504,60.72,3.4,0.9],[8.78,6.42,3.4,0.7],[9.183,-58.97,3.4,-0.2],[10.278,23.42,3.4,0.3],[10.285,-61.33,3.4,1.5],[12.927,3.4,3.4,1.6],[13.578,-0.6,3.4,0.1],[13.825,-41.69,3.4,-0.2],[15.205,-52.1,3.4,0.9],[15.378,-44.69,3.4,-0.2],[16.002,-38.4,3.4,-0.2],[17.774,27.72,3.4,0.8],[19.104,-4.88,3.4,-0.1],[19.425,3.11,3.4,0.3],[20.749,-66.2,3.4,0.2],[20.755,61.84,3.4,0.9],[22.181,58.2,3.4,1.6],[22.691,10.83,3.4,-0.1],[0.818,57.82,3.5,0.6],[1.143,-10.18,3.5,1.2],[1.734,-15.94,3.5,0.7],[2.722,3.24,3.5,0.1],[3.721,-9.76,3.5,0.9],[4.298,-33.8,3.5,-0.1],[4.477,19.18,3.5,1.0],[5.783,-14.82,3.5,0.1],[6.831,-32.51,3.5,-0.1],[7.029,-27.93,3.5,1.7],[7.335,21.98,3.5,0.4],[7.946,-52.98,3.5,-0.2],[8.275,9.19,3.5,1.5],[9.686,9.89,3.5,0.5],[9.948,-54.57,3.5,-0.1],[10.122,16.76,3.5,-0.0],[10.285,42.91,3.5,0.0],[11.308,33.09,3.5,1.4],[11.55,-31.86,3.5,0.9],[13.827,-42.47,3.5,-0.2],[14.323,-46.06,3.5,-0.2],[15.032,40.39,3.5,1.0],[15.258,33.31,3.5,1.0],[15.827,-3.43,3.5,-0.0],[16.715,38.92,3.5,0.9],[17.626,-15.4,3.5,0.3],[18.351,72.73,3.5,0.5],[18.45,-45.97,3.5,-0.2],[18.835,33.36,3.5,0.0],[18.962,-21.11,3.5,1.2],[19.979,19.49,3.5,1.6],[20.145,-66.18,3.5,0.8],[22.17,6.2,3.5,0.1],[22.809,-51.32,3.5,0.1],[22.828,66.2,3.5,1.1],[22.833,24.6,3.5,0.9],[0.324,-8.82,3.6,1.2],[1.4,-8.18,3.6,1.1],[1.525,15.35,3.6,1.0],[1.633,48.63,3.6,1.3],[2.275,-51.51,3.6,-0.1],[2.833,27.26,3.6,-0.1],[3.414,9.03,3.6,0.9],[3.819,24.05,3.6,-0.1],[4.33,15.63,3.6,1.0],[5.293,-6.84,3.6,-0.1],[5.741,-22.45,3.6,0.5],[6.88,33.96,3.6,0.1],[7.302,16.54,3.6,0.1],[7.741,24.4,3.6,0.9],[7.754,-37.97,3.6,1.7],[8.672,-52.92,3.6,-0.2],[9.06,47.16,3.6,0.0],[9.512,-40.47,3.6,0.4],[9.525,63.06,3.6,0.4],[10.176,-12.35,3.6,1.0],[11.322,-14.78,3.6,1.1],[11.76,-66.73,3.6,0.2],[11.845,1.76,3.6,0.5],[12.356,-60.4,3.6,1.4],[13.038,-71.55,3.6,1.2],[14.53,30.37,3.6,1.3],[15.363,-36.26,3.6,1.5],[15.617,-28.14,3.6,1.4],[15.77,15.42,3.6,0.1],[16.872,-38.02,3.6,-0.2],[16.91,-42.36,3.6,1.4],[17.518,-60.68,3.6,-0.1],[17.762,-64.72,3.6,1.2],[18.111,-50.09,3.6,-0.1],[20.301,-12.54,3.6,0.9],[20.626,14.6,3.6,0.4],[22.481,-0.02,3.6,0.4],[23.032,42.33,3.6,-0.1],[0.616,53.9,3.7,-0.2],[1.858,-10.34,3.7,1.1],[1.933,-51.61,3.7,0.8],[3.325,-21.76,3.7,1.6],[3.453,9.73,3.7,-0.1],[3.549,-9.46,3.7,0.9],[3.748,24.11,3.7,-0.1],[4.853,5.61,3.7,-0.2],[4.904,2.44,3.7,-0.2],[5.041,41.08,3.7,1.2],[5.94,-14.17,3.7,0.3],[5.992,54.28,3.7,1.0],[7.87,-40.58,3.7,1.0],[8.727,-33.19,3.7,-0.2],[9.754,-62.51,3.7,1.0],[11.768,47.78,3.7,1.2],[14.073,64.38,3.7,-0.0],[14.771,1.89,3.7,-0.0],[15.464,29.11,3.7,0.3],[15.644,-29.78,3.7,-0.2],[15.847,4.48,3.7,0.1],[16.365,19.15,3.7,0.3],[17.892,56.87,3.7,1.2],[17.963,29.25,3.7,0.9],[18.122,9.56,3.7,0.2],[19.79,18.53,3.7,1.3],[19.922,6.41,3.7,0.9],[20.913,-58.45,3.7,1.2],[21.082,43.93,3.7,1.6],[21.247,38.05,3.7,0.4],[21.668,-16.66,3.7,0.3],[21.691,-77.39,3.7,1.0],[22.877,-7.58,3.7,1.6],[23.157,-21.17,3.7,1.2],[23.286,3.28,3.7,0.9],[2.034,2.76,3.8,0.0],[2.845,55.9,3.8,1.7],[3.158,44.86,3.8,1.0],[3.201,-28.99,3.8,0.5],[3.737,-64.81,3.8,1.1],[3.739,32.29,3.8,0.0],[3.753,42.58,3.8,0.4],[4.382,17.54,3.8,1.0],[4.476,15.96,3.8,1.0],[4.593,-30.56,3.8,1.0],[5.56,-62.49,3.8,0.6],[5.646,-2.6,3.8,-0.2],[5.855,-20.88,3.8,1.0],[6.48,-7.03,3.8,-0.1],[7.146,-70.5,3.8,1.0],[7.429,27.8,3.8,1.0],[7.647,-26.8,3.8,-0.2],[8.429,-66.14,3.8,1.1],[8.677,-46.65,3.8,0.7],[8.917,-60.64,3.8,-0.1],[9.069,-47.1,3.8,1.2],[9.314,36.8,3.8,0.1],[9.85,59.04,3.8,0.3],[10.435,-16.84,3.8,1.5],[10.465,-58.74,3.8,0.3],[10.547,9.31,3.8,-0.1],[10.622,-48.23,3.8,0.3],[10.889,34.21,3.8,1.0],[10.892,-58.85,3.8,0.9],[11.303,31.53,3.8,0.6],[11.523,69.33,3.8,1.6],[12.541,-72.13,3.8,-0.2],[13.971,-42.1,3.8,-0.2],[14.686,13.73,3.8,0.0],[14.798,-79.04,3.8,1.4],[15.58,10.54,3.8,0.3],[15.712,26.3,3.8,0.0],[16.515,1.98,3.8,0.0],[16.83,-59.04,3.8,1.6],[17.658,46.01,3.8,-0.2],[17.798,2.71,3.8,0.0],[18.126,28.76,3.8,-0.0],[18.229,-21.06,3.8,0.2],[19.078,-21.74,3.8,1.0],[19.285,53.37,3.8,0.9],[19.495,51.73,3.8,0.1],[19.803,70.27,3.8,0.9],[20.227,46.74,3.8,1.3],[20.661,15.91,3.8,-0.1],[20.795,-9.5,3.8,0.0],[21.444,-22.41,3.8,1.0],[22.117,25.35,3.8,0.4],[22.522,50.28,3.8,0.0],[23.626,46.46,3.8,1.0],[0.157,-45.75,3.9,1.0],[0.437,-43.68,3.9,0.2],[0.946,38.5,3.9,0.1],[1.14,-55.25,3.9,-0.1],[1.521,-49.07,3.9,1.0],[1.892,19.29,3.9,-0.0],[2.904,52.76,3.9,0.8],[2.94,-8.9,3.9,1.1],[3.764,24.37,3.9,-0.1],[4.053,5.99,3.9,0.0],[4.233,-42.29,3.9,1.1],[4.605,-3.35,3.9,-0.2],[4.636,-14.3,3.9,1.1],[5.52,-35.47,3.9,1.1],[5.788,-51.07,3.9,0.2],[6.369,-33.44,3.9,0.9],[6.902,-24.18,3.9,1.7],[7.687,-9.55,3.9,1.0],[7.697,-72.61,3.9,1.0],[7.73,-28.95,3.9,0.2],[8.428,-3.91,3.9,-0.0],[8.745,18.15,3.9,1.1],[8.767,-46.04,3.9,0.0],[9.239,2.31,3.9,-0.1],[9.664,-1.14,3.9,1.3],[9.879,26.01,3.9,1.2],[10.246,-42.12,3.9,0.1],[11.143,-58.98,3.9,1.2],[11.35,-54.49,3.9,-0.2],[12.332,-0.67,3.9,0.0],[12.467,-50.23,3.9,-0.2],[12.558,69.79,3.9,-0.1],[12.628,-48.54,3.9,0.0],[13.517,-39.41,3.9,1.2],[13.978,-44.8,3.9,-0.2],[14.718,-5.66,3.9,0.4],[15.085,-47.05,3.9,-0.1],[15.199,-48.74,3.9,-0.0],[15.592,-14.79,3.9,1.0],[15.941,15.66,3.9,0.5],[15.948,-29.21,3.9,-0.2],[16.113,-20.67,3.9,-0.0],[16.257,-63.69,3.9,1.1],[16.329,46.31,3.9,-0.2],[16.558,-78.9,3.9,0.9],[17.005,30.93,3.9,-0.0],[17.938,37.25,3.9,1.4],[18.011,2.93,3.9,0.0],[18.395,21.77,3.9,1.2],[18.587,-8.24,3.9,1.3],[19.361,-17.85,3.9,0.2],[19.875,1.01,3.9,0.6],[19.938,35.08,3.9,1.0],[20.953,41.17,3.9,0.0],[21.264,5.25,3.9,0.5],[22.361,-1.39,3.9,-0.1],[23.173,-45.25,3.9,1.0],[1.728,50.69,4.0,-0.1],[2.0,-21.08,4.0,1.6],[2.057,72.42,4.0,-0.0],[2.289,33.85,4.0,0.0],[3.151,49.61,4.0,0.6],[3.983,35.79,4.0,0.0],[4.144,47.71,4.0,-0.0],[4.198,-6.84,4.0,0.3],[4.401,-34.02,4.0,1.5],[4.758,-3.25,4.0,-0.1],[5.057,60.44,4.0,0.9],[5.858,39.15,4.0,1.1],[5.986,-42.82,4.0,1.1],[6.248,-6.27,4.0,1.3],[6.611,-19.26,4.0,1.0],[7.068,20.57,4.0,0.9],[7.247,-26.77,4.0,-0.1],[7.281,-67.96,4.0,0.8],[8.309,-76.92,4.0,0.4],[8.668,-35.31,4.0,0.9],[8.74,-42.65,4.0,0.9],[8.778,28.76,4.0,1.0],[8.842,-27.71,4.0,1.3],[9.011,41.78,4.0,0.5],[9.041,-66.4,4.0,0.1],[9.188,-62.32,4.0,-0.2],[10.407,-74.03,4.0,0.4],[11.352,6.03,4.0,-0.1],[11.399,10.53,4.0,0.4],[11.764,6.53,4.0,1.5],[12.14,-24.73,4.0,0.3],[12.194,-52.37,4.0,-0.2],[12.91,-57.18,4.0,-0.2],[13.42,54.99,4.0,0.2],[13.825,15.8,4.0,1.5],[14.343,-37.89,4.0,-0.0],[14.42,51.85,4.0,0.5],[14.631,-49.43,4.0,-0.2],[14.699,-37.79,4.0,-0.2],[15.849,-33.63,4.0,-0.0],[16.031,58.57,4.0,0.5],[16.2,-19.46,4.0,0.1],[16.331,-50.16,4.0,1.1],[18.091,2.5,4.0,0.9],[18.717,-71.43,4.0,1.1],[18.994,15.07,4.0,1.1],[19.028,-5.74,4.0,1.1],[19.377,-44.46,4.0,-0.1],[19.398,-40.62,4.0,-0.1],[20.01,-72.91,4.0,-0.0],[20.258,47.71,4.0,1.5],[20.49,30.37,4.0,0.4],[20.554,11.3,4.0,-0.1],[21.566,45.59,4.0,0.9],[22.488,-43.5,4.0,1.0],[22.589,-0.12,4.0,-0.1],[22.776,23.57,4.0,1.1],[22.827,-13.59,4.0,1.6],[23.29,-58.24,4.0,0.4],[23.383,-20.1,4.0,1.1],[23.989,6.86,4.0,0.4],[0.789,24.27,4.1,1.1],[1.613,41.41,4.1,0.5],[2.362,-68.66,4.1,0.0],[2.658,0.33,4.1,-0.2],[2.66,-68.27,4.1,-0.1],[2.678,-39.86,4.1,1.0],[2.737,49.23,4.1,0.5],[3.04,-23.62,4.1,0.2],[3.515,12.94,4.1,1.1],[3.772,23.95,4.1,-0.1],[4.248,48.41,4.1,0.9],[4.94,13.51,4.1,1.2],[5.399,-7.81,4.1,0.9],[5.615,9.29,4.1,1.0],[6.04,9.65,4.1,0.2],[6.483,20.21,4.1,-0.1],[6.903,-12.04,4.1,1.4],[7.063,-15.63,4.1,-0.1],[7.599,26.9,4.1,1.5],[7.821,-46.37,4.1,-0.2],[8.627,-42.99,4.1,0.1],[8.628,5.7,4.1,0.0],[9.574,-59.23,4.1,-0.0],[9.858,-14.85,4.1,0.9],[10.591,-78.61,4.1,1.6],[10.996,-18.3,4.1,1.1],[11.415,-17.68,4.1,0.2],[11.775,-61.18,4.1,0.9],[12.087,8.73,4.1,1.0],[12.115,-64.61,4.1,0.4],[12.293,-67.96,4.1,1.6],[12.307,-64.0,4.1,-0.2],[14.267,-6.0,4.1,0.5],[14.728,-35.17,4.1,1.4],[15.147,-45.28,4.1,-0.2],[15.292,-58.8,4.1,0.1],[15.549,31.36,4.1,-0.1],[15.612,-66.32,4.1,1.2],[15.812,18.14,4.1,1.6],[15.897,-16.73,4.1,1.0],[15.96,26.88,4.1,1.2],[16.993,-53.16,4.1,1.5],[18.481,-49.07,4.1,1.0],[18.922,43.95,4.1,1.4],[19.158,-37.9,4.1,0.0],[19.167,-39.34,4.1,1.2],[19.921,-41.87,4.1,1.1],[20.768,-25.27,4.1,0.4],[20.864,-26.92,4.1,1.6],[21.099,-17.23,4.1,-0.0],[21.368,19.8,4.1,1.1],[21.744,25.64,4.1,0.4],[22.266,37.75,4.1,1.4],[22.486,58.42,4.1,0.8],[22.496,-43.75,4.1,1.6],[22.768,-81.38,4.1,0.2],[23.015,-52.75,4.1,1.0],[23.666,5.63,4.1,0.5],[0.335,-64.87,4.2,0.6],[0.55,62.93,4.2,0.1],[1.146,86.26,4.2,1.2],[1.263,-68.88,4.2,0.5],[2.45,-47.7,4.2,-0.1],[2.735,-13.86,4.2,-0.1],[2.843,38.32,4.2,0.3],[3.484,59.94,4.2,0.4],[3.781,-23.25,4.2,0.4],[3.824,-36.2,4.2,0.9],[4.11,50.35,4.2,-0.0],[4.423,22.29,4.2,0.1],[4.594,10.16,4.2,0.2],[4.612,41.26,4.2,1.2],[5.152,-8.75,4.2,-0.2],[5.513,5.95,4.2,-0.1],[6.069,23.26,4.2,0.8],[7.198,-0.49,4.2,-0.0],[7.485,31.78,4.2,0.3],[7.722,28.88,4.2,1.1],[7.888,-48.1,4.2,-0.1],[7.948,-22.88,4.2,0.7],[8.381,43.19,4.2,1.6],[10.465,36.71,4.2,0.9],[12.306,-79.31,4.2,-0.1],[12.562,41.36,4.2,0.6],[12.891,-40.18,4.2,0.2],[13.198,27.88,4.2,0.6],[13.761,-33.04,4.2,0.4],[13.824,-34.45,4.2,1.5],[14.027,1.54,4.2,0.1],[14.215,-10.27,4.2,1.3],[14.273,46.09,4.2,0.1],[14.459,75.7,4.2,1.4],[16.073,-11.37,4.2,0.5],[16.11,-36.8,4.2,-0.2],[16.146,44.93,4.2,-0.0],[16.45,-18.46,4.2,0.2],[16.523,-34.7,4.2,-0.2],[16.568,42.44,4.2,-0.0],[16.606,-35.26,4.2,1.5],[16.718,-77.52,4.2,1.1],[16.766,82.04,4.2,0.9],[17.395,37.15,4.2,-0.0],[17.44,-24.18,4.2,0.3],[17.69,-12.88,4.2,0.1],[18.346,71.34,4.2,-0.1],[18.761,20.55,4.2,0.5],[18.786,-4.75,4.2,1.1],[18.87,-62.19,4.2,-0.1],[18.908,36.9,4.2,1.6],[19.107,-37.06,4.2,0.5],[20.493,62.99,4.2,0.2],[20.761,30.72,4.2,1.1],[21.29,39.39,4.2,0.1],[21.441,-65.37,4.2,0.5],[21.725,58.78,4.2,2.2],[21.757,61.12,4.2,0.5],[21.78,49.31,4.2,-0.1],[22.251,57.04,4.2,0.3],[22.281,-7.78,4.2,1.0],[22.678,-27.04,4.2,-0.1],[22.778,12.17,4.2,0.5],[22.932,-32.54,4.2,1.0],[23.239,-6.05,4.2,1.5],[23.265,-9.09,4.2,1.1],[23.673,44.33,4.2,-0.1],[0.615,33.72,4.3,-0.1],[0.643,29.31,4.3,0.9],[0.977,-29.36,4.3,-0.2],[1.049,7.89,4.3,1.0],[1.158,47.24,4.3,0.0],[1.185,55.15,4.3,0.2],[1.757,9.16,4.3,0.9],[2.469,8.46,4.3,-0.1],[2.749,10.11,4.3,0.3],[3.194,19.73,4.3,1.0],[3.332,-43.07,4.3,0.7],[3.563,-21.63,4.3,-0.1],[3.608,48.19,4.3,-0.1],[3.615,0.4,4.3,0.6],[3.753,24.47,4.3,-0.1],[3.81,-37.62,4.3,-0.0],[4.259,8.89,4.3,-0.1],[4.267,-51.49,4.3,0.3],[4.425,17.93,4.3,0.0],[4.438,22.81,4.3,0.3],[4.636,12.51,4.3,0.1],[4.674,-19.67,4.3,1.6],[4.704,22.96,4.3,-0.1],[4.844,8.9,4.3,0.0],[4.901,66.34,4.3,-0.0],[5.326,-13.18,4.3,-0.2],[5.537,18.59,4.3,2.1],[5.746,-65.74,4.3,0.2],[5.999,45.94,4.3,1.7],[6.256,29.5,4.3,1.0],[6.531,-23.42,4.3,-0.2],[6.583,-52.98,4.3,-0.0],[6.955,58.42,4.3,0.8],[7.469,8.93,4.3,1.4],[8.132,-68.62,4.3,-0.1],[8.344,-77.48,4.3,1.2],[8.677,-59.76,4.3,-0.1],[8.72,3.4,4.3,-0.2],[8.773,-13.55,4.3,0.9],[8.807,5.84,4.3,-0.0],[8.975,11.86,4.3,0.1],[9.27,-57.54,4.3,1.6],[9.529,22.97,4.3,1.5],[9.614,-49.35,4.3,0.2],[9.618,81.33,4.3,1.5],[10.453,-31.07,4.3,1.4],[10.655,-55.6,4.3,1.0],[10.927,24.75,4.3,0.0],[11.616,-0.82,4.3,1.0],[11.828,-63.79,4.3,-0.1],[11.882,-33.91,4.3,-0.1],[12.05,-63.31,4.3,0.3],[12.449,28.27,4.3,1.1],[12.535,-16.2,4.3,0.4],[12.885,-48.94,4.3,1.3],[13.115,-49.91,4.3,-0.2],[13.166,17.53,4.3,0.5],[13.864,-32.99,4.3,-0.1],[14.029,-45.6,4.3,0.6],[14.339,-56.39,4.3,0.1],[14.436,-45.38,4.3,0.4],[14.449,-83.67,4.3,1.3],[14.861,-43.58,4.3,-0.2],[15.297,-30.15,4.3,1.1],[15.309,-47.88,4.3,-0.1],[15.408,37.38,4.3,0.3],[15.634,-42.57,4.3,1.4],[15.734,77.79,4.3,0.0],[16.123,-20.87,4.3,0.8],[16.519,-16.61,4.3,0.9],[17.256,-26.6,4.3,0.9],[17.347,-12.85,4.3,0.0],[17.442,4.14,4.3,1.5],[17.456,-29.87,4.3,0.4],[17.537,86.59,4.3,0.0],[17.609,-38.64,4.3,1.1],[18.025,21.6,4.3,0.4],[18.143,-63.67,4.3,0.2],[18.331,36.06,4.3,1.2],[18.387,-61.49,4.3,1.5],[18.746,37.61,4.3,0.2],[18.784,18.18,4.3,0.1],[19.273,38.13,4.3,1.3],[19.387,-44.8,4.3,0.3],[20.223,56.57,4.3,0.1],[20.294,-12.51,4.3,0.9],[20.639,-1.11,4.3,0.9],[20.778,16.12,4.3,1.0],[21.371,-16.83,4.3,0.9],[21.742,17.35,4.3,1.2],[21.749,-33.03,4.3,-0.1],[22.063,64.63,4.3,0.4],[22.107,-13.87,4.3,-0.1],[22.166,33.18,4.3,0.5],[22.492,47.71,4.3,1.7],[22.525,-32.35,4.3,0.0],[23.115,-43.52,4.3,0.4],[23.466,6.38,4.3,1.1],[23.636,43.27,4.3,-0.1],[0.033,-6.01,4.4,1.6],[0.244,-18.93,4.4,1.6],[0.526,-62.96,4.4,-0.1],[0.723,-57.46,4.4,0.0],[0.811,7.59,4.4,1.5],[0.953,23.42,4.4,0.9],[1.894,-46.3,4.4,1.6],[2.217,8.85,4.4,0.9],[3.51,48.0,4.4,1.4],[3.769,-12.1,4.4,1.6],[3.825,65.53,4.4,1.9],[4.078,22.08,4.4,1.1],[4.255,-7.65,4.4,0.8],[4.275,-59.3,4.4,1.1],[4.676,-41.86,4.4,0.3],[4.882,-5.45,4.4,0.3],[4.955,53.75,4.4,-0.0],[5.221,-12.94,4.4,-0.1],[5.58,9.49,4.4,-0.2],[5.906,20.28,4.4,0.6],[5.959,-35.28,4.4,-0.2],[6.126,14.77,4.4,-0.2],[6.276,-35.14,4.4,1.0],[6.327,59.01,4.4,0.0],[6.396,4.59,4.4,0.2],[6.632,-18.24,4.4,1.1],[6.831,-53.62,4.4,0.9],[6.936,-17.05,4.4,-0.1],[7.186,30.25,4.4,1.3],[7.226,-44.64,4.4,1.3],[7.238,-26.35,4.4,-0.2],[7.312,-24.95,4.4,-0.1],[7.568,-22.3,4.4,0.5],[7.801,-25.94,4.4,-0.1],[8.038,2.33,4.4,1.3],[8.143,-2.98,4.4,1.0],[8.15,-19.25,4.4,-0.2],[8.189,-39.62,4.4,1.6],[8.234,-40.35,4.4,1.2],[8.309,-36.66,4.4,0.2],[10.132,10.0,4.4,1.4],[11.003,-42.23,4.4,0.1],[11.039,20.18,4.4,0.1],[13.166,-5.54,4.4,-0.0],[14.101,-41.18,4.4,-0.2],[14.384,-39.51,4.4,-0.2],[14.544,-50.46,4.4,-0.2],[14.838,-27.96,4.4,1.4],[15.048,2.09,4.4,1.0],[15.774,7.35,4.4,0.6],[16.9,10.17,4.4,-0.1],[17.35,-21.11,4.4,0.4],[17.512,26.11,4.4,1.4],[17.975,30.19,4.4,0.4],[18.029,1.31,4.4,0.0],[18.146,20.81,4.4,-0.2],[18.949,-67.23,4.4,0.5],[19.229,39.15,4.4,-0.1],[19.478,24.66,4.4,1.5],[19.612,-1.29,4.4,-0.1],[19.668,18.01,4.4,0.8],[19.684,17.48,4.4,1.0],[19.996,-35.28,4.4,-0.1],[20.044,-27.71,4.4,1.6],[20.148,77.71,4.4,-0.0],[20.398,32.19,4.4,1.3],[20.724,15.07,4.4,0.3],[20.796,-5.03,4.4,1.6],[21.299,34.9,4.4,-0.1],[21.331,-53.45,4.4,0.2],[21.965,-54.99,4.4,0.3],[22.393,52.23,4.4,1.0],[23.132,75.39,4.4,0.8],[23.298,-9.18,4.4,-0.1],[23.314,-32.53,4.4,1.1],[23.423,23.4,4.4,0.6],[23.434,-20.64,4.4,1.5],[23.55,-37.82,4.4,-0.1],[0.062,-17.34,4.5,-0.0],[0.305,36.79,4.5,0.1],[0.526,-62.97,4.5,0.1],[0.745,48.28,4.5,-0.1],[0.83,41.08,4.5,-0.1],[1.194,30.09,4.5,1.1],[1.691,5.49,4.5,1.3],[2.033,70.91,4.5,0.2],[2.484,67.4,4.5,0.2],[2.752,-18.57,4.5,0.5],[2.798,29.25,4.5,1.1],[2.818,-32.41,4.5,1.0],[3.339,29.05,4.5,1.6],[3.499,58.88,4.5,0.5],[3.905,-2.95,4.5,0.7],[4.015,-62.16,4.5,1.5],[4.439,15.62,4.5,0.3],[4.558,-29.77,4.5,1.0],[4.976,1.71,4.5,1.4],[5.073,-35.48,4.5,1.2],[5.205,-11.87,4.5,-0.1],[5.222,2.86,4.5,1.2],[5.303,33.37,4.5,1.3],[5.653,4.12,4.5,-0.1],[5.82,39.18,4.5,0.9],[5.83,-56.17,4.5,1.1],[6.001,-3.07,4.5,1.2],[6.199,14.21,4.5,-0.2],[6.47,-32.58,4.5,-0.2],[6.548,7.33,4.5,0.0],[6.584,-22.96,4.5,-0.0],[6.733,13.23,4.5,1.2],[6.798,2.41,4.5,1.1],[7.001,76.98,4.5,1.4],[7.209,-46.76,4.5,0.3],[7.497,12.01,4.5,1.3],[7.623,-34.97,4.5,-0.1],[7.877,-38.86,4.5,-0.2],[7.971,-49.24,4.5,-0.2],[8.646,3.34,4.5,1.2],[8.778,-56.77,4.5,-0.2],[9.002,-41.25,4.5,0.6],[9.086,-72.6,4.5,0.6],[9.148,51.6,4.5,0.3],[9.411,26.18,4.5,1.2],[9.487,-35.95,4.5,1.4],[9.533,-1.18,4.5,0.1],[9.57,36.4,4.5,0.9],[9.575,69.83,4.5,0.8],[9.58,52.05,4.5,0.0],[9.656,-61.33,4.5,-0.1],[9.868,54.06,4.5,0.0],[10.124,35.24,4.5,0.2],[10.132,-0.37,4.5,-0.0],[10.349,-56.04,4.5,-0.1],[10.593,-57.56,4.5,1.6],[10.763,-80.54,4.5,-0.2],[11.194,-22.83,4.5,0.0],[11.278,-3.65,4.5,0.2],[11.8,20.22,4.5,0.5],[11.852,-45.17,4.5,1.3],[12.135,-50.66,4.5,-0.2],[13.377,-60.99,4.5,-0.1],[13.4,-64.54,4.5,0.8],[13.788,17.46,4.5,0.5],[14.225,51.79,4.5,0.2],[14.319,-13.37,4.5,0.1],[14.578,29.75,4.5,0.4],[14.679,16.42,4.5,-0.0],[14.856,19.1,4.5,0.7],[14.953,-4.35,4.5,0.3],[15.074,26.95,4.5,1.2],[15.204,-19.79,4.5,-0.1],[15.386,-36.86,4.5,-0.2],[15.39,-59.32,4.5,0.2],[15.598,-44.96,4.5,-0.2],[15.693,19.67,4.5,0.1],[16.344,-24.17,4.5,0.8],[16.402,-20.04,4.5,1.0],[16.453,-47.55,4.5,-0.1],[16.536,-21.47,4.5,0.1],[17.444,-5.09,4.5,0.4],[17.793,-27.83,4.5,0.6],[18.135,-28.46,4.5,0.9],[18.187,-45.95,4.5,1.0],[19.259,73.36,4.5,1.3],[19.362,-15.96,4.5,0.1],[19.568,7.38,4.5,1.2],[19.607,50.22,4.5,0.4],[19.949,-27.17,4.5,1.5],[20.047,67.87,4.5,1.3],[20.263,27.81,4.5,1.3],[20.734,-51.92,4.5,0.3],[20.756,57.58,4.5,0.5],[20.79,36.49,4.5,-0.1],[21.119,-25.01,4.5,1.6],[21.16,-11.37,4.5,0.9],[21.241,10.01,4.5,0.5],[21.479,-21.81,4.5,0.9],[21.499,23.64,4.5,1.6],[21.618,-19.47,4.5,-0.2],[21.699,71.31,4.5,1.1],[21.736,28.74,4.5,0.5],[22.102,-39.54,4.5,1.3],[22.14,-32.99,4.5,0.1],[22.231,39.71,4.5,1.4],[22.35,46.54,4.5,-0.1],[22.409,49.48,4.5,0.1],[22.456,-64.97,4.5,-0.0],[22.508,43.12,4.5,-0.1],[22.675,44.28,4.5,1.3],[22.875,-32.88,4.5,-0.0],[23.065,3.82,4.5,-0.1],[23.111,-23.74,4.5,0.9],[23.117,9.41,4.5,1.6],[23.209,49.41,4.5,0.3],[23.486,12.76,4.5,0.9],[23.701,1.78,4.5,0.2],[23.712,-14.54,4.5,-0.0],[23.906,57.5,4.5,1.2],[23.999,-65.58,4.5,-0.1],[0.689,-46.09,4.6,1.0],[2.859,35.06,4.6,1.6],[3.618,-40.27,4.6,1.0],[3.714,-37.31,4.6,1.2],[3.839,71.33,4.6,0.1],[3.979,-61.4,4.6,1.6],[4.304,50.3,4.6,0.0],[5.447,3.1,4.6,-0.2],[5.59,-4.84,4.6,-0.2],[5.889,27.61,4.6,-0.0],[8.67,64.33,4.6,1.2],[9.109,38.45,4.6,1.0],[9.486,-2.77,4.6,0.4],[9.861,-46.55,4.6,1.2],[10.085,-13.06,4.6,-0.1],[10.327,-55.03,4.6,1.6],[10.726,-60.57,4.6,1.7],[10.945,-37.14,4.6,1.0],[11.21,-60.32,4.6,0.5],[11.253,23.1,4.6,1.7],[13.205,-59.92,4.6,-0.1],[13.857,64.72,4.6,1.6],[14.436,-45.22,4.6,-0.1],[14.754,16.96,4.6,1.0],[15.422,-38.73,4.6,0.0],[15.827,26.07,4.6,0.8],[15.878,42.45,4.6,0.6],[15.894,-25.33,4.6,-0.1],[16.205,-27.93,4.6,-0.2],[16.424,14.03,4.6,0.0],[16.426,-23.45,4.6,0.2],[17.594,-46.51,4.6,-0.0],[17.631,-8.12,4.6,0.1],[17.699,72.15,4.6,0.4],[18.74,39.61,4.6,0.2],[18.912,22.65,4.6,0.8],[19.139,-40.5,4.6,1.1],[19.344,65.71,4.6,0.0],[19.612,-24.88,4.6,-0.1],[19.891,24.08,4.6,-0.0],[20.869,27.1,4.6,0.8],[21.11,47.65,4.6,1.6],[23.344,23.74,4.6,0.2],[23.815,-28.13,4.6,0.0]];
-const ML = "AND:ആൻഡ്രോമിഡ;ANT:ആന്റ്ലിയ;APS:ആപസ്;AQR:കുംഭം (അക്വേറിയസ്);AQL:അക്വില (ഗരുഡൻ);ARA:അര;ARI:മേടം (ഏരീസ്);AUR:ഒറീഗ;BOO:ബൂട്ടീസ്;CAE:സീലം;CAM:കാമെലോപാർഡാലിസ്;CNC:കർക്കടകം (കാൻസർ);CVN:കേൻസ് വെനാറ്റിസി;CMA:കാനിസ് മേജർ;CMI:കാനിസ് മൈനർ;CAP:മകരം (കാപ്രികോൺ);CAR:കരീന;CAS:കാസിയോപ്പിയ;CEN:സെന്റോറസ്;CEP:സെഫിയസ്;CET:സീറ്റസ്;CHA:ചാമിലിയോൺ;CIR:സർസിനസ്;COL:കൊളംബ;COM:കോമ ബെറെനീസസ്;CRA:കൊറോണ ഓസ്ട്രാലിസ്;CRB:കൊറോണ ബോറിയാലിസ്;CRV:കോർവസ് (കാക്ക);CRT:ക്രേറ്റർ;CRU:ക്രക്സ് (ത്രിശങ്കു / സതേൺ ക്രോസ്);CYG:സിഗ്നസ് (അരയന്നം);DEL:ഡെൽഫിനസ്;DOR:ഡൊറാഡോ;DRA:ഡ്രാക്കോ (വ്യാളി);EQU:ഇക്വൂലിയസ്;ERI:എറിഡാനസ്;FOR:ഫോർനാക്സ്;GEM:മിഥുനം (ജെമിനി);GRU:ഗ്രസ്;HER:ഹെർക്കുലീസ്;HOR:ഹൊറോളോജിയം;HYA:ഹൈഡ്ര;HYI:ഹൈഡ്രസ്;IND:ഇൻഡസ്;LAC:ലാസെർട്ട;LEO:ചിങ്ങം (ലിയോ);LMI:ലിയോ മൈനർ;LEP:ലീപ്പസ്;LIB:തുലാം (ലിബ്ര);LUP:ലൂപ്പസ്;LYN:ലിങ്ക്സ്;LYR:ലൈറ;MEN:മെൻസ;MIC:മൈക്രോസ്കോപ്പിയം;MON:മോണോസെറോസ്;MUS:മസ്ക;NOR:നോർമ;OCT:ഒക്ടാൻസ്;OPH:ഒഫിയൂക്കസ്;ORI:ഒറയോൺ (വേട്ടക്കാരൻ);PAV:പാവോ (മയിൽ);PEG:പെഗാസസ്;PER:പെർസിയസ്;PHE:ഫീനിക്സ്;PIC:പിക്റ്റർ;PSC:മീനം (പീസസ്);PSA:പീസസ് ഓസ്ട്രൈനസ്;PUP:പപ്പിസ്;PYX:പിക്സിസ്;RET:റെറ്റിക്കുലം;SGE:സജിറ്റ;SGR:ധനു (സജിറ്റേറിയസ്);SCO:വൃശ്ചികം (സ്കോർപ്പിയസ്);SCL:സ്കൾപ്റ്റർ;SCT:സ്ക്യൂട്ടം;SER:സെർപ്പൻസ്;SEX:സെക്സ്റ്റാൻസ്;TAU:ഇടവം (ടോറസ്);TEL:ടെലിസ്കോപ്പിയം;TRI:ട്രയാംഗുലം;TRA:ട്രയാംഗുലം ഓസ്ട്രേൽ;TUC:ടുക്കാന;UMA:സപ്തർഷികൾ (അർസ മേജർ);UMI:അർസ മൈനർ (ധ്രുവനക്ഷത്രം);VEL:വേല;VIR:കന്നി (വിർഗോ);VOL:വോളൻസ്;VUL:വൾപെക്കുല".split(";").reduce((o,s)=>{const i=s.indexOf(":");o[s.slice(0,i)]=s.slice(i+1);return o},{});
-const ZODIAC = new Set(["AQR","ARI","CNC","CAP","GEM","LEO","LIB","PSC","SGR","SCO","TAU","VIR"]);
-const KEY = new Set(["ARI","TAU","GEM","CNC","LEO","VIR","LIB","SCO","SGR","CAP","AQR","PSC","ORI","UMA","UMI","CAS","CMA","CRU","CYG","LYR","PER","PEG","AND","AQL","CRV"]);
-
-const SET=Object.assign({mag:5,ssize:1,lab:12,grid:false,ecl:false,night:false,awake:false,smooth:.3,ground:true,hud:true,azgrid:false,names:true,artA:.5},(()=>{try{return JSON.parse(localStorage.getItem("aa_set"))||{}}catch{return {}}})());
-const cons = Object.keys(CON).map(k => ({
-  abbr:k, english:CON[k].en, malayalam:ML[k]||CON[k].en, zodiac:ZODIAC.has(k),
-  nak:"", stars:"", artUrl:"", img:null, lines:CON[k].l, ra:CON[k].c[0], dec:CON[k].c[1],
-  checked:KEY.has(k), sx:null, sy:null
-})).sort((a,b)=>a.english.localeCompare(b.english));
-cons.forEach((c,i)=>c.id=i+1); normNames();
-
-const D = Math.PI/180;
-const $ = id => document.getElementById(id);
-const canvas = $("sky"), ctx = canvas.getContext("2d");
-let W=0,H=0,needs=true;
-let lat=11.963728, lon=75.511058, yaw=180, pitch=38, fov=75;
-let showLines=true, showArt=true, showLabels=true, compassOn=false, showNak=true, showBodies=true, bodies=[];
-let cY,sY,cP,sP,S,sinLat,cosLat;
-
-function resize(){
-  const dpr = window.devicePixelRatio || 1;
-  W = window.innerWidth; H = window.innerHeight;
-  canvas.width = W*dpr; canvas.height = H*dpr;
-  canvas.style.width = W+"px"; canvas.style.height = H+"px";
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  needs = true;
-}
-window.addEventListener("resize", resize);
-
-function setView(){
-  cY=Math.cos(yaw*D); sY=Math.sin(yaw*D); cP=Math.cos(pitch*D); sP=Math.sin(pitch*D);
-  S=(Math.min(W,H)/2)/Math.tan(fov*D/2);
-  sinLat=Math.sin(lat*D); cosLat=Math.cos(lat*D);
-}
-function getLST(ms=Date.now()){
-  const d = ms/86400000 + 2440587.5 - 2451545.0;
-  const g = ((18.697374558 + 24.06570982441908*d) % 24 + 24) % 24;
-  return ((g + lon/15) % 24 + 24) % 24;
-}
-// az/alt (radians) -> സ്ക്രീൻ
-function proj(az, alt){
-  const x=Math.cos(alt)*Math.sin(az), y=Math.cos(alt)*Math.cos(az), z=Math.sin(alt);
-  const x1=x*cY-y*sY, y1=x*sY+y*cY;
-  const y2=y1*cP+z*sP, z2=z*cP-y1*sP;   // പിച്ച് ഫിക്സ്
-  if(y2<=0.05) return null;
-  return {x:W/2+x1/y2*S, y:H/2-z2/y2*S};
-}
-function horiz(ra,dec,lst){
-  sinLat=Math.sin(lat*D); cosLat=Math.cos(lat*D);
-  const ha=(lst-ra)*15*D, d=dec*D;
-  const sa=Math.sin(d)*sinLat+Math.cos(d)*cosLat*Math.cos(ha);
-  const alt=Math.asin(Math.max(-1,Math.min(1,sa)));
-  const ca=Math.cos(alt)*cosLat||1e-6;
-  let az=Math.acos(Math.max(-1,Math.min(1,(Math.sin(d)-Math.sin(alt)*sinLat)/ca)));
-  if(Math.sin(ha)>0) az=2*Math.PI-az;
-  return [az,alt];
-}
-function toScr(ra,dec,lst,minAlt=-3){
-  [ra,dec]=precess(ra,dec);
-  const [az,alt]=horiz(ra,dec,lst);
-  return alt/D<minAlt?null:proj(az,alt);
-}
-// ===== AASTRORIYAM: precession, moon tilt, tithi, rise/set, panchang card =====
-let PM=null,PMk=-1;
-function precess(ra,dec){
-  const k=Math.floor(Date.now()/60000);
-  if(k!==PMk){ PMk=k;
-    const T=(Date.now()/86400000+2440587.5-2451545)/36525, A=3600/D;
-    const z1=(2306.2181*T+0.30188*T*T+0.017998*T**3)/A, z2=(2306.2181*T+1.09468*T*T+0.018203*T**3)/A, th=(2004.3109*T-0.42665*T*T-0.041833*T**3)/A;
-    const c1=Math.cos(z1),s1=Math.sin(z1),c2=Math.cos(z2),s2=Math.sin(z2),ct=Math.cos(th),st=Math.sin(th);
-    PM=[c1*c2*ct-s1*s2,-s1*c2*ct-c1*s2,-c2*st,c1*s2*ct+s1*c2,-s1*s2*ct+c1*c2,-s2*st,c1*st,-s1*st,ct];
-  }
-  const a=ra*15*D,d=dec*D,cd=Math.cos(d),x=cd*Math.cos(a),y=cd*Math.sin(a),z=Math.sin(d);
-  return [Math.atan2(PM[3]*x+PM[4]*y+PM[5]*z, PM[0]*x+PM[1]*y+PM[2]*z)/D/15, Math.asin(PM[6]*x+PM[7]*y+PM[8]*z)/D];
-}
-function moonRot(b,lst){
-  const s=bodies.find(o=>o.key==="sun"), a=(s.ra-b.ra)*15*D, d0=b.dec*D, d1=s.dec*D;
-  const chi=Math.atan2(Math.cos(d1)*Math.sin(a), Math.sin(d1)*Math.cos(d0)-Math.cos(d1)*Math.sin(d0)*Math.cos(a));
-  const sc=(ra,dec)=>{const [az,alt]=horiz(ra,dec,lst);return proj(az,alt)};
-  const p1=sc(b.ra,b.dec), p2=sc(b.ra+2*Math.sin(chi)/Math.cos(d0)/15, b.dec+2*Math.cos(chi));
-  return p1&&p2?Math.atan2(p2.y-p1.y,p2.x-p1.x):0;
-}
-const TN=["പ്രഥമ","ദ്വിതീയ","തൃതീയ","ചതുർത്ഥി","പഞ്ചമി","ഷഷ്ഠി","സപ്തമി","അഷ്ടമി","നവമി","ദശമി","ഏകാദശി","ദ്വാദശി","ത്രയോദശി","ചതുർദശി"];
-const RASI=["മേടം","ഇടവം","മിഥുനം","കർക്കടകം","ചിങ്ങം","കന്നി","തുലാം","വൃശ്ചികം","ധനു","മകരം","കുംഭം","മീനം"];
-function tithiName(el){
-  const i=Math.floor(el/12);
-  return (i===14?"പൗർണ്ണമി":i===29?"അമാവാസി":(i<15?"അമാവാസി":"പൗർണ്ണമി")+" കഴിഞ്ഞ് "+(i%15+1)+" ദിവസം");
-}
-const moonOf=t=>ephem(t).find(o=>o.key==="moon");
-function nextCross(fn,period,ms){
-  const target=(Math.floor(fn(ms)/period)+1)*period;
-  const g=t=>((fn(t)-target+540)%360)-180;
-  let a=ms,b=ms+3*86400000;
-  for(let i=0;i<40;i++){ const m=(a+b)/2; if(g(m)<0) a=m; else b=m; }
-  return (a+b)/2;
-}
-const tithiEnd=ms=>nextCross(t=>moonOf(t).el,12,ms);
-const nakEnd=ms=>nextCross(t=>moonOf(t).sid,360/27,ms);
-const RS_BODIES=["sun","moon","mercury","venus","mars","jupiter","saturn"];
-const h0Of=b=>b.key==="moon"?0.7275*(b.par/D)-0.5667:b.key==="sun"?-0.833:-0.5667;
-const altMinusH0=(b,lst)=>horiz(b.ra,b.dec,lst)[1]/D-h0Of(b);
-let rsCache=null;
-function riseSet(dayStart){
-  const key=dayStart+"|"+lat.toFixed(2)+"|"+lon.toFixed(2);
-  if(rsCache&&rsCache.key===key) return rsCache.res;
-  const res={}; RS_BODIES.forEach(k=>res[k]={rise:null,set:null});
-  const val=(t,k)=>altMinusH0(ephem(t).find(o=>o.key===k),getLST(t));
-  const refine=(k,a,b)=>{const fa=val(a,k)<0; for(let i=0;i<14;i++){const m=(a+b)/2; if((val(m,k)<0)===fa) a=m; else b=m;} return (a+b)/2};
-  const step=600000; let prev=null;
-  for(let i=0;i<=144;i++){
-    const t=dayStart+i*step, E=ephem(t), lst=getLST(t);
-    const cur=RS_BODIES.map(k=>altMinusH0(E.find(o=>o.key===k),lst));
-    if(prev) RS_BODIES.forEach((k,j)=>{
-      if(prev[j]<0&&cur[j]>=0&&!res[k].rise) res[k].rise=refine(k,t-step,t);
-      if(prev[j]>=0&&cur[j]<0&&!res[k].set)  res[k].set=refine(k,t-step,t);
-    });
-    prev=cur;
-  }
-  rsCache={key,res}; return res;
-}
-const dayStartMs=()=>{const d=new Date(Date.now()); d.setHours(0,0,0,0); return d.getTime()};
-function rahuKalam(sr,ss){
-  const i=[8,2,7,5,6,4,3][new Date(sr).getDay()]-1, seg=(ss-sr)/8;
-  return [sr+i*seg, sr+(i+1)*seg];
-}
-const fmt=t=>t?new Date(t).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",hour12:true}):"—";
-const fmtD=t=>fmt(t)+(new Date(t).toDateString()!==new Date().toDateString()?` (${new Date(t).getDate()}/${new Date(t).getMonth()+1})`:"");
-let panCache={k:-1}, wantMoon=false, wantPan=false, wantGraha=false, infoOpen=false;
-try{ const st=JSON.parse(localStorage.getItem("aa_info")||"{}"); wantMoon=!!st.moon; wantPan=!!st.pan; wantGraha=!!st.graha; }catch{}
-const saveInfo=()=>{ try{localStorage.setItem("aa_info",JSON.stringify({moon:wantMoon,pan:wantPan,graha:wantGraha}))}catch{} };
-const DIRS=["വടക്ക്","വടക്ക്-കിഴക്ക്","കിഴക്ക്","തെക്ക്-കിഴക്ക്","തെക്ക്","തെക്ക്-പടിഞ്ഞാറ്","പടിഞ്ഞാറ്","വടക്ക്-പടിഞ്ഞാറ്"];
-function infoData0(){
-  const now=Date.now(), E=ephem(now), mo=E.find(o=>o.key==="moon");
-  const out={loc:`${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E`,wantMoon,wantPan};
-  const rs=(wantMoon||wantPan)?riseSet(dayStartMs()):null;
-  if(wantMoon){
-    const [az,alt]=horiz(mo.ra,mo.dec,getLST()), a=alt-mo.par*Math.cos(alt);
-    out.moon={nak:NAK[mo.nak][0],tithi:tithiName(mo.el),phase:mo.phase,lit:Math.round(mo.lit*100),
-      rasi:`${RASI[Math.floor(mo.sid/30)]} ${(mo.sid%30).toFixed(0)}°`,alt:(a/D).toFixed(0),dir:DIRS[Math.round(az/D/45)%8],
-      rise:fmt(rs.moon.rise),set:fmt(rs.moon.set)};
-  }
-  if(wantPan){
-    const mk=Math.floor(now/60000);
-    if(panCache.k!==mk) panCache={k:mk,te:tithiEnd(now),ne:nakEnd(now)};
-    const sr=rs.sun.rise, ss=rs.sun.set, rk=sr&&ss?rahuKalam(sr,ss):null;
-    out.pan={tithi:tithiName(mo.el),tithiEnd:fmtD(panCache.te),nak:NAK[mo.nak][0],nakEnd:fmtD(panCache.ne),
-      rahukalam:rk?fmt(rk[0])+" – "+fmt(rk[1]):"—",
-      nodes:["rahu","ketu"].map(k=>{const b=E.find(o=>o.key===k),sd=rev(b.lon-b.ayan);return `${b.ml}: ${RASI[Math.floor(sd/30)]} ${(sd%30).toFixed(0)}°`}).join(" • "),
-      rows:RS_BODIES.map(k=>[E.find(o=>o.key===k).ml,fmt(rs[k].rise),fmt(rs[k].set)])};
-  }
-  return out;
-}
-const EPSD=23.4393, GN=["സൂ","ച","കു","ബു","ഗു","ശു","ശ","രാ","കേ"], GK=["sun","moon","mars","mercury","jupiter","venus","saturn","rahu","ketu"];
-const eclLon=b=>rev(Math.atan2(Math.sin(b.ra*15*D)*Math.cos(EPSD*D)+Math.tan(b.dec*D)*Math.sin(EPSD*D),Math.cos(b.ra*15*D))/D);
-function grahaData(){
-  const now=Date.now(), E=ephem(now), ay=E.find(o=>o.key==="moon").ayan, rs=riseSet(dayStartMs());
-  const th=getLST(now)*15*D, e=EPSD*D, asc=rev(Math.atan2(Math.cos(th),-(Math.sin(th)*Math.cos(e)+Math.tan(lat*D)*Math.sin(e)))/D);
-  const altAt=(k,t)=>{ const b=ephem(t).find(o=>o.key===k), al=horiz(b.ra,b.dec,getLST(t))[1]; return (al-(b.par?b.par*Math.cos(al):0))/D; };
-  const vis=k=>{ if(k==="sun"||k==="rahu"||k==="ketu"||!rs.sun.rise||!rs.sun.set) return "";
-    const ev=altAt(k,rs.sun.set+36e5)>8, mo=altAt(k,rs.sun.rise-36e5)>8;
-    return ev&&mo?"രാത്രി മുഴുവൻ":ev?"സന്ധ്യയ്ക്ക് കാണാം":mo?"പ്രഭാതത്തിൽ കാണാം":"കാണാനാവില്ല"; };
-  const items=GK.map((k,i)=>{ const b=E.find(o=>o.key===k), sd=rev((b.ring?b.lon:eclLon(b))-ay), r=rs[k]||{};
-    return {n:GN[i],name:b.ml,r:Math.floor(sd/30),d:sd%30,rise:fmt(r.rise),set:fmt(r.set),vis:vis(k)}; });
-  const sa=rev(asc-ay);
-  return {time:new Date(now).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}),lagna:{r:Math.floor(sa/30),d:sa%30},items};
-}
-function infoData(){ const o=infoData0(); o.wantGraha=wantGraha; if(wantGraha) o.graha=grahaData(); return o; }
-function pushInfo(){ if(!infoOpen) return; const f=$("infoFrame").contentWindow; if(f) f.postMessage({type:"aa-data",data:infoData()},"*"); }
-function openInfo(open){
-  infoOpen=open; $("infoPanel").classList.toggle("hide",!open);
-  $("moreBtn").textContent=open?"കൂടുതൽ വിവരങ്ങൾ ▾":"കൂടുതൽ വിവരങ്ങൾ ▴";
-  if(open){ const fr=$("infoFrame"); if(!fr.getAttribute("src")) fr.src="info.html"; else pushInfo(); }
-}
-window.addEventListener("message",e=>{
-  if(!e.data||e.source!==$("infoFrame").contentWindow) return;
-  if(e.data.type==="aa-ready") pushInfo();
-  if(e.data.type==="aa-set"){
-    if(e.data.key==="moon") wantMoon=!!e.data.on;
-    if(e.data.key==="pan") wantPan=!!e.data.on;
-    if(e.data.key==="graha") wantGraha=!!e.data.on;
-    saveInfo(); pushInfo();
-  }
-});
-function showBody(b){
-  const m=b.key==="moon", rs=riseSet(dayStartMs())[b.key], sd=b.ring?rev(b.lon-b.ayan):0;
-  $("infoTitle").textContent=bodyLabel(b);
-  $("infoSub").innerHTML=m?`<b>ഘട്ടം:</b> ${b.phase} • ${Math.round(b.lit*100)}% പ്രകാശം`:b.ring?"ഛായാഗ്രഹം (മീൻ നോഡ്)":"";
-  $("infoNak").innerHTML=m?`<b>ഇന്നത്തെ നക്ഷത്രം:</b> ${NAK[b.nak][0]} • <b>തിഥി:</b> ${tithiName(b.el)}`:b.ring?`<b>രാശി:</b> ${RASI[Math.floor(sd/30)]} ${(sd%30).toFixed(1)}° (നിരയനം)`:"";
-  $("infoStars").innerHTML=rs?`<b>ഉദയം:</b> ${fmt(rs.rise)} • <b>അസ്തമയം:</b> ${fmt(rs.set)}`:"";
-  $("infoCoords").innerHTML=`<b>RA / Dec:</b> ${b.ra.toFixed(2)}h, ${b.dec.toFixed(1)}°`;
-  $("infoCard").classList.add("show");
-}
-function bodyScr(b,lst){
-  const [az,alt]=horiz(b.ra,b.dec,lst);
-  const a2=b.par?alt-b.par*Math.cos(alt):alt;   // ചന്ദ്രന് parallax തിരുത്തൽ
-  return a2/D<-3?null:proj(az,a2);
-}
-
-// ---- 27 നക്ഷത്രങ്ങളുടെ യോഗതാര [പേര്, നക്ഷത്രം, RA മണിക്കൂർ, Dec] ----
-const NAK=[
-["അശ്വതി","β Arietis",1.911,20.80],["ഭരണി","41 Arietis",2.833,27.25],["കാർത്തിക","η Tauri (കാർത്തിക)",3.791,24.10],
-["രോഹിണി","Aldebaran",4.599,16.51],["മകയിരം","λ Orionis",5.586,9.93],["തിരുവാതിര","Betelgeuse",5.919,7.41],
-["പുണർതം","Pollux",7.755,28.03],["പൂയം","δ Cancri",8.745,18.15],["ആയില്യം","ε Hydrae",8.780,6.42],
-["മകം","Regulus",10.139,11.97],["പൂരം","δ Leonis",11.235,20.52],["ഉത്രം","Denebola",11.818,14.57],
-["അത്തം","δ Corvi",12.498,-16.52],["ചിത്തിര","Spica",13.420,-11.16],["ചോതി","Arcturus",14.261,19.18],
-["വിശാഖം","α Librae",14.848,-16.04],["അനിഴം","δ Scorpii",16.006,-22.62],["തൃക്കേട്ട","Antares",16.490,-26.43],
-["മൂലം","Shaula (λ Sco)",17.560,-37.10],["പൂരാടം","δ Sagittarii",18.350,-29.83],["ഉത്രാടം","Nunki (σ Sgr)",18.921,-26.30],
-["തിരുവോണം","Altair",19.846,8.87],["അവിട്ടം","β Delphini",20.626,14.60],["ചതയം","λ Aquarii",22.877,-7.58],
-["പൂരൂരുട്ടാതി","Markab (α Peg)",23.079,15.21],["ഉത്രട്ടാതി","Algenib (γ Peg)",0.221,15.18],["രേവതി","ζ Piscium",1.229,7.58]
-];
-
-// ---- സൂര്യൻ / ചന്ദ്രൻ / ഗ്രഹങ്ങൾ (Schlyter ലോ-പ്രിസിഷൻ എലമെന്റ്സ്) ----
-const rev=x=>((x%360)+360)%360;
+const $=id=>document.getElementById(id),D=Math.PI/180,cv=$("c"),x=cv.getContext("2d");
+const TY={Oc:"തുറന്ന ക്ലസ്റ്റർ",Gc:"ഗോളീയ ക്ലസ്റ്റർ",Ga:"ഗാലക്സി",Ne:"നെബുല"};
+const ALL=[];CAT.s.forEach(a=>ALL.push({ra:a[0],de:a[1],mg:a[2],n:a[3]||"",ml:CAT.sml[a[3]]||"",k:0,az:0,alt:-90}));
+CAT.d.forEach(a=>ALL.push({ra:a[0],de:a[1],mg:a[2],t:a[3],n:a[4],n2:a[5],sz:a[6],ml:"",k:1,az:0,alt:-90}));
+const LN=CAT.l.map(a=>({a:{ra:a[0],de:a[1]},b:{ra:a[2],de:a[3]}})),CN=CAT.c.map(a=>({ra:a[0],de:a[1],n:a[2],ml:a[3]}));
+const PL=["Mercury","Venus","Mars","Jupiter","Saturn","Moon","Sun"].map((n,i)=>({n,ml:"",k:i>4?2+(i==6):2,ra:0,de:0,mg:0,az:0,alt:-90}));PL.forEach(p=>{p.ml={Mercury:"ബുധൻ",Venus:"ശുക്രൻ",Mars:"ചൊവ്വ",Jupiter:"വ്യാഴം",Saturn:"ശനി",Moon:"ചന്ദ്രൻ",Sun:"സൂര്യൻ"}[p.n];p.k=p.n=="Sun"?3:2;ALL.push(p)});
+const FL=JSON.parse(localStorage.getItem("as_fl")||'{"Oc":1,"Gc":1,"Ga":1,"Ne":1,"ln":1,"cn":1,"nm":1}');
+// ---- ജ്യോതിശാസ്ത്രം ----
+const jd=t=>t/864e5+2440587.5, rev=a=>((a%360)+360)%360, S=a=>Math.sin(a*D), C=a=>Math.cos(a*D);
+function prec(o,T){const a=o.ra*D,d=o.de*D,m=0.012806,n=0.005567;return{ra:o.ra+T*(m+n*Math.sin(a)*Math.tan(d)),de:o.de+T*n*Math.cos(a)}}
+function kep(N,i,w,a,e,M){let E=M+e/D*S(M)*(1+e*C(M));for(let k=0;k<6;k++)E-=(E-e/D*S(E)-M)/(1-e*C(E));const xv=a*(C(E)-e),yv=a*Math.sqrt(1-e*e)*S(E),v=Math.atan2(yv,xv)/D,r=Math.hypot(xv,yv);return{r,l:v+w,N,i}}
+function pos3(P,d){const o=P(d),x=o.r*(C(o.N)*C(o.l)-S(o.N)*S(o.l)*C(o.i)),y=o.r*(S(o.N)*C(o.l)+C(o.N)*S(o.l)*C(o.i)),z=o.r*S(o.l)*S(o.i);return[x,y,z]}
 const EL={
- sun:[0,0,0,0,282.9404,4.70935e-5,1,0.016709,-1.151e-9,356.0470,0.9856002585],
- moon:[125.1228,-0.0529538083,5.1454,0,318.0634,0.1643573223,60.2666,0.0549,0,115.3654,13.0649929509],
- mercury:[48.3313,3.24587e-5,7.0047,5e-8,29.1241,1.01444e-5,0.387098,0.205635,5.59e-10,168.6562,4.0923344368],
- venus:[76.6799,2.4659e-5,3.3946,2.75e-8,54.891,1.38374e-5,0.72333,0.006773,-1.302e-9,48.0052,1.6021302244],
- mars:[49.5574,2.11081e-5,1.8497,-1.78e-8,286.5016,2.92961e-5,1.523688,0.093405,2.516e-9,18.6021,0.5240207766],
- jupiter:[100.4542,2.76854e-5,1.303,-1.557e-7,273.8777,1.64505e-5,5.20256,0.048498,4.469e-9,19.895,0.0830853001],
- saturn:[113.6634,2.3898e-5,2.4886,-1.081e-7,339.3939,2.97661e-5,9.55475,0.055546,-9.499e-9,316.967,0.0334442282],
- uranus:[74.0005,1.3978e-5,0.7733,1.9e-8,96.6612,3.0565e-5,19.18171,0.047318,7.45e-9,142.5905,0.011725806],
- neptune:[131.7806,3.0173e-5,1.77,-2.55e-7,272.8461,-6.027e-6,30.05826,0.008606,2.15e-9,260.2471,0.005995147]
-};
-const PL=[["mercury","ബുധൻ","#cbd5e1",3],["venus","ശുക്രൻ","#fffbe0",5],["mars","ചൊവ്വ","#f87171",4],["jupiter","വ്യാഴം","#fde68a",5],["saturn","ശനി","#e7d3a0",4],["uranus","യുറാനസ്","#a5f3fc",3],["neptune","നെപ്ട്യൂൺ","#93c5fd",3]];
-function orbit(k,d){
-  const el=EL[k],N=el[0]+el[1]*d,inc=el[2]+el[3]*d,w=el[4]+el[5]*d,a=el[6],e=el[7]+el[8]*d,M=rev(el[9]+el[10]*d);
-  const Mr=M*D; let E=Mr+e*Math.sin(Mr)*(1+e*Math.cos(Mr));
-  for(let i=0;i<6;i++) E-=(E-e*Math.sin(E)-Mr)/(1-e*Math.cos(E));
-  const xv=a*(Math.cos(E)-e),yv=a*Math.sqrt(1-e*e)*Math.sin(E);
-  const r=Math.hypot(xv,yv),vw=(Math.atan2(yv,xv)/D+w)*D,Nr=N*D,ir=inc*D;
-  return {x:r*(Math.cos(Nr)*Math.cos(vw)-Math.sin(Nr)*Math.sin(vw)*Math.cos(ir)),
-          y:r*(Math.sin(Nr)*Math.cos(vw)+Math.cos(Nr)*Math.sin(vw)*Math.cos(ir)),
-          z:r*Math.sin(vw)*Math.sin(ir),r,M,w,N};
-}
-function ephem(ms=Date.now()){
-  const d=ms/86400000+2440587.5-2451543.5, ec=(23.4393-3.563e-7*d)*D;
-  const sn=x=>Math.sin(x*D), cs=x=>Math.cos(x*D);
-  const eq=(x,y,z)=>{const ye=y*Math.cos(ec)-z*Math.sin(ec),ze=y*Math.sin(ec)+z*Math.cos(ec);
-    return {ra:rev(Math.atan2(ye,x)/D)/15,dec:Math.atan2(ze,Math.hypot(x,ye))/D}};
-  const out=[], sun=orbit("sun",d), sunLon=rev(Math.atan2(sun.y,sun.x)/D);
-  out.push({key:"sun",ml:"സൂര്യൻ",col:"#fbbf24",rad:8,...eq(sun.x,sun.y,0)});
-  const m=orbit("moon",d), Mm=m.M, Ms=sun.M, Lm=m.N+m.w+m.M, Dm=Lm-(sun.w+sun.M), F=Lm-m.N;
-  let mlon=Math.atan2(m.y,m.x)/D, mlat=Math.atan2(m.z,Math.hypot(m.x,m.y))/D;
-  mlon+=-1.274*sn(Mm-2*Dm)+0.658*sn(2*Dm)-0.186*sn(Ms)-0.059*sn(2*Mm-2*Dm)-0.057*sn(Mm-2*Dm+Ms)+0.053*sn(Mm+2*Dm)+0.046*sn(2*Dm-Ms)+0.041*sn(Mm-Ms)-0.035*sn(Dm)-0.031*sn(Mm+Ms)-0.015*sn(2*F-2*Dm)+0.011*sn(Mm-4*Dm);
-  mlat+=-0.173*sn(F-2*Dm)-0.055*sn(Mm-F-2*Dm)-0.046*sn(Mm+F-2*Dm)+0.033*sn(F+2*Dm)+0.017*sn(2*Mm+F);
-  const el=rev(mlon-sunLon), ayan=23.857+0.013969*d/365.2425;   // ലാഹിരി അയനാംശം
-  out.push({key:"moon",ml:"ചന്ദ്രൻ",col:"#f1f5f9",rad:11,par:Math.asin(1/m.r),ayan,sid:rev(mlon-ayan),el,lit:(1-cs(el))/2,
-    nak:Math.floor(rev(mlon-ayan)/(360/27)),
-    phase:el<8||el>352?"അമാവാസി":el<172?"വളരുന്നു":el<188?"പൗർണ്ണമി":"തേയുന്നു",
-    ...eq(m.r*cs(mlat)*cs(mlon),m.r*cs(mlat)*sn(mlon),m.r*sn(mlat))});
-  const P={}; PL.forEach(p=>P[p[0]]=orbit(p[0],d));
-  const Mj=P.jupiter.M, Mt=P.saturn.M;
-  PL.forEach(([k,n,col,rad])=>{
-    const p=P[k]; let lo=Math.atan2(p.y,p.x)/D, la=Math.atan2(p.z,Math.hypot(p.x,p.y))/D;
-    if(k==="jupiter") lo+=-0.332*sn(2*Mj-5*Mt-67.6)-0.056*sn(2*Mj-2*Mt+21)+0.042*sn(3*Mj-5*Mt+21)-0.036*sn(Mj-2*Mt)+0.022*cs(Mj-Mt)+0.023*sn(2*Mj-3*Mt+52)-0.016*sn(Mj-5*Mt-69);
-    if(k==="uranus"){ const Mu=P.uranus.M; lo+=0.040*sn(Mt-2*Mu+6)+0.035*sn(Mt-3*Mu+33)-0.015*sn(Mj-Mu+20); }
-    if(k==="saturn"){ lo+=0.812*sn(2*Mj-5*Mt-67.6)-0.229*cs(2*Mj-4*Mt-2)+0.119*sn(Mj-2*Mt-3)+0.046*sn(2*Mj-6*Mt-69)+0.014*sn(Mj-3*Mt+32); la+=-0.02*cs(2*Mj-4*Mt-2)+0.018*sn(2*Mj-6*Mt-49); }
-    out.push({key:k,ml:n,col,rad,...eq(p.r*cs(la)*cs(lo)+sun.x,p.r*cs(la)*sn(lo)+sun.y,p.r*sn(la))});
-  });
-  const rl=m.N;
-  out.push({key:"rahu",ml:"രാഹു",col:"#c4b5fd",rad:6,ring:true,lon:rev(rl),ayan,...eq(cs(rl),sn(rl),0)});
-  out.push({key:"ketu",ml:"കേതു",col:"#c4b5fd",rad:6,ring:true,lon:rev(rl+180),ayan,...eq(-cs(rl),-sn(rl),0)});
-  return out;
-}
-function drawMoon(x,y,r,el,rot=0){
-  const c=Math.cos(el*D), wax=el<180, P=Math.PI;
-  ctx.save(); ctx.translate(x,y); ctx.rotate(el<180?rot:rot+Math.PI);
-  ctx.fillStyle="#334155"; ctx.beginPath(); ctx.arc(0,0,r,0,2*P); ctx.fill();
-  ctx.fillStyle="#f8fafc"; ctx.beginPath();
-  ctx.arc(0,0,r,-P/2,P/2,!wax);
-  ctx.ellipse(0,0,Math.abs(c)*r,r,0,P/2,-P/2,wax?c>0:c<0);
-  ctx.fill(); ctx.restore();
-}
-// ---- ആർട്ട് ചിത്രം: 2-3 ആങ്കർ നക്ഷത്രങ്ങൾ [u,v,RA,Dec] (u,v = ചിത്രത്തിൽ 0..1) ----
-function affine(s,d){
-  if(s.length===2){   // 2 ആങ്കർ: സിമിലാരിറ്റി (റൊട്ടേഷൻ + ഒരേ സ്കെയിൽ)
-    const [a,b]=s,[c,e]=d;
-    s=[a,b,[a[0]-(b[1]-a[1]),a[1]+(b[0]-a[0])]];
-    d=[c,e,[c[0]-(e[1]-c[1]),c[1]+(e[0]-c[0])]];
-  }
-  const [x0,y0]=s[0],[x1,y1]=s[1],[x2,y2]=s[2];
-  const det=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0); if(Math.abs(det)<1e-9) return null;
-  const f=i=>{ const v0=d[0][i],v1=d[1][i],v2=d[2][i];
-    const p=((v1-v0)*(y2-y0)-(v2-v0)*(y1-y0))/det, q=((v2-v0)*(x1-x0)-(v1-v0)*(x2-x0))/det;
-    return [p,q,v0-p*x0-q*y0]; };
-  const X=f(0),Y=f(1);
-  return [X[0],Y[0],X[1],Y[1],X[2],Y[2]];
-}
-// ലീസ്റ്റ്-സ്ക്വയർ സിമിലാരിറ്റി (uniform scale + rotation, shear ഇല്ല) — എല്ലാ ആങ്കറുകളും ഉപയോഗിക്കുന്നു
-function similarity(s,d){
-  const n=s.length; let sx=0,sy=0,dx=0,dy=0;
-  for(let i=0;i<n;i++){ sx+=s[i][0]; sy+=s[i][1]; dx+=d[i][0]; dy+=d[i][1]; }
-  sx/=n; sy/=n; dx/=n; dy/=n;
-  let num_r=0,num_i=0,den=0;
-  for(let i=0;i<n;i++){
-    const ax=s[i][0]-sx, ay=s[i][1]-sy, bx=d[i][0]-dx, by=d[i][1]-dy;
-    num_r+=ax*bx+ay*by; num_i+=ax*by-ay*bx; den+=ax*ax+ay*ay;
-  }
-  if(den<1e-9) return null;
-  const re=num_r/den, im=num_i/den;
-  return [re, im, -im, re, dx-(re*sx-im*sy), dy-(im*sx+re*sy)];
-}
-function drawArt(c,lst){
-  const im=c.img; if(!im||!im.naturalWidth) return;
-  const iw=im.naturalWidth, ih=im.naturalHeight, an=c.anchors; let T=null;
-  if(an&&an.length>=2){
-    const src=[],dst=[];
-    for(const a of an.slice(0,3)){ const p=toScr(a[2],a[3],lst,-90); if(!p) return; src.push([a[0]*iw,a[1]*ih]); dst.push([p.x,p.y]); }
-    T=similarity(src,dst);   // ഒരേ സ്കെയിൽ + റൊട്ടേഷൻ മാത്രം: ചിത്രം വലിഞ്ഞ് വികൃതമാകില്ല
-  }
-  ctx.save(); ctx.globalCompositeOperation=im._screen?"screen":"source-over"; ctx.globalAlpha=SET.artA;
-  if(T){ ctx.transform(...T); ctx.drawImage(im,0,0); }
-  else{   // ആങ്കർ ഇല്ലെങ്കിൽ: കോൺസ്റ്റലേഷന്റെ വരകൾക്ക് ചുറ്റും ഏകദേശം ഫിറ്റ്
-    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-    for(const poly of c.lines) for(const q of poly){ const p=toScr(q[0],q[1],lst,-90); if(p){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)} }
-    if(x0<=x1){ const z=Math.max(x1-x0,y1-y0)*1.15; ctx.drawImage(im,(x0+x1)/2-z/2,(y0+y1)/2-z/2,z,z); }
-  }
-  ctx.restore();
-}
-function drawExtras(lst){
-  ctx.textAlign="center";
-  if(showNak){
-    ctx.font="600 11px 'Noto Sans Malayalam',system-ui,sans-serif";
-    NAK.forEach(n=>{
-      n.sx=null; const p=toScr(n[2],n[3],lst); if(!p) return;
-      n.sx=p.x; n.sy=p.y;
-      ctx.strokeStyle="rgba(251,191,36,.9)"; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(p.x,p.y,8,0,6.283); ctx.stroke();
-      ctx.fillStyle="#fde68a"; ctx.fillText(nkLabel(n),p.x,p.y+22);
-    });
-  }
-  bodies=ephem();
-  const mo=bodies.find(b=>b.key==="moon");
-  ctx.font="600 12px 'Noto Sans Malayalam',system-ui,sans-serif";
-  bodies.forEach(b=>{
-    b.sx=null; if(!showBodies) return;
-    const p=bodyScr(b,lst); if(!p) return;
-    b.sx=p.x; b.sy=p.y;
-    if(b.key==="moon") drawMoon(p.x,p.y,(b.R=Math.min(90,b.rad*Math.pow(75/fov,1.1))),b.el,moonRot(b,lst));
-    else if(b.ring){ ctx.strokeStyle=b.col; ctx.lineWidth=1.5; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.arc(p.x,p.y,b.rad,0,6.283); ctx.stroke(); ctx.setLineDash([]); }
-    else if(!b.ring){ drawPlanet(b,p.x,p.y); } else { ctx.fillStyle=b.col; ctx.beginPath(); ctx.arc(p.x,p.y,b.rad,0,6.283); ctx.fill(); }
-    ctx.fillStyle=b.col; ctx.fillText(bodyLabel(b),p.x,p.y+(b.R||b.rad)+13);
-  });
-}
-function showBodyOld(b){
-  const m=b.key==="moon";
-  $("infoTitle").textContent=b.ml;
-  $("infoSub").innerHTML=m?`<b>ഘട്ടം:</b> ${b.phase} • ${Math.round(b.lit*100)}% പ്രകാശം`:"";
-  $("infoNak").innerHTML=m?`<b>ഇന്നത്തെ നക്ഷത്രം:</b> ${NAK[b.nak][0]}`:"";
-  $("infoStars").innerHTML="";
-  $("infoCoords").innerHTML=`<b>RA / Dec:</b> ${b.ra.toFixed(2)}h, ${b.dec.toFixed(1)}°`;
-  $("infoCard").classList.add("show");
-}
-function showNakInfo(n){
-  $("infoTitle").textContent=`${nkLabel(n)} • നക്ഷത്രം`;
-  $("infoSub").innerHTML=`<b>യോഗതാര:</b> ${n[1]}`; $("infoNak").innerHTML=""; $("infoStars").innerHTML="";
-  $("infoCoords").innerHTML=`<b>RA / Dec:</b> ${n[2].toFixed(2)}h, ${n[3].toFixed(1)}°`;
-  $("infoCard").classList.add("show");
-}
-
-function draw(){
-  setView();
-  const lst=getLST(); skyF=calcSkyF(lst); FOCUS=pickFocus(lst);
-  ctx.clearRect(0,0,W,H);
-  const g=ctx.createRadialGradient(W/2,H/2,40,W/2,H/2,Math.max(W,H)*.75);
-  g.addColorStop(0,mixc("#0b152b","#6f93c8",skyF)); g.addColorStop(1,mixc("#040711","#2f5d9e",skyF));
-  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-
-  for(const s of STARS){ if(s[2]>SET.mag) continue;
-    const p=toScr(s[0],s[1],lst); if(!p) continue;
-    ctx.fillStyle = s[3]<.3?"#cfe0ff":s[3]<.9?"#fff7ea":"#ffd2a1";
-    ctx.globalAlpha = Math.min(1,1.15-s[2]*.15)*(1-.9*skyF);
-    ctx.beginPath(); ctx.arc(p.x,p.y,Math.max(.5,(2.9-s[2]*.45)*SET.ssize),0,6.283); ctx.fill(); starLabel(s,p);
-  }
-  ctx.globalAlpha=1;
-
-  drawGuides(lst); ctx.strokeStyle="rgba(148,163,184,.35)"; ctx.lineWidth=1; ctx.beginPath();
-  let pen=false;
-  for(let a=0;a<=360;a+=4){
-    const p=proj(a*D,0);
-    if(!p){pen=false;continue}
-    pen?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); pen=true;
-  }
-  ctx.stroke();
-
-  for(const c of cons){
-    c.sx=null;
-    if(!c.checked) continue;
-    const col="56,189,248";
-    const cs=toScr(c.ra,c.dec,lst,-15);
-    if(cs){c.sx=cs.x;c.sy=cs.y}
-    if(showArt&&c.img&&(SET.artAll||c===FOCUS)) drawArt(c,lst);
-    if(showLines){
-      ctx.strokeStyle=`rgba(${col},.7)`; ctx.lineWidth=1.4;
-      for(const poly of c.lines){
-        ctx.beginPath(); let on=false;
-        for(const q of poly){
-          const p=toScr(q[0],q[1],lst,-5);
-          if(!p){on=false;continue}
-          on?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); on=true;
-        }
-        ctx.stroke();
-      }
-    }
-    if(showLabels&&cs){
-      ctx.fillStyle=c.zodiac?"#fde68a":"#bae6fd";
-      ctx.font="600 12px 'Noto Sans Malayalam',system-ui,sans-serif";
-      ctx.font=`600 ${SET.lab}px 'Noto Sans Malayalam',system-ui,sans-serif`; ctx.textAlign="center"; ctx.fillText(c.label,cs.x,cs.y-10);
-    }
-  }
-
-  drawIndian(lst); drawDSO(lst); drawGround(lst); drawExtras(lst); drawHUD(lst);
-  ctx.font="bold 12px 'Noto Sans Malayalam',system-ui,sans-serif"; ctx.textAlign="center";
-  ctx.fillStyle="rgba(56,189,248,.9)";
-  [["വടക്ക് (N)",0],["കിഴക്ക് (E)",90],["തെക്ക് (S)",180],["പടിഞ്ഞാറ് (W)",270]].forEach(([t,a])=>{
-    const p=proj(a*D,2*D); if(p) ctx.fillText(t,p.x,p.y);
-  });
-}
-function frame(){ if(needs){needs=false;draw()} requestAnimationFrame(frame); }
-setInterval(()=>{needs=true},1000);
-
-// ---- ചെക്ക് ലിസ്റ്റ് ----
-function renderChecklist(){
-  const q=$("searchBox").value.trim().toLowerCase(), el=$("checklist");
-  el.innerHTML="";
-  cons.forEach(c=>{
-    if(q && !`${c.id} ${c.abbr} ${c.english} ${c.malayalam} ${c.alias||""} ${c.nak} ${c.stars}`.toLowerCase().includes(q)) return;
-    const row=document.createElement("div"); row.className="chk-item";
-    const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=c.checked; cb.id="chk_"+c.abbr;
-    cb.addEventListener("change",()=>{c.checked=cb.checked;updateCount();needs=true;if(cb.checked)showInfo(c)});
-    const lb=document.createElement("label"); lb.className="chk-label"; lb.htmlFor=cb.id;
-    lb.innerHTML=`<strong>${c.id}. ${c.label}</strong><span>${c.alias?c.alias+" • ":""}${c.abbr}${c.nak?" • "+c.nak:""}</span>`;
-    lb.addEventListener("click",()=>showInfo(c));
-    row.append(cb,lb);
-    if(c.zodiac){const t=document.createElement("span");t.className="tag";t.textContent="രാശി";row.append(t)}
-    el.append(row);
-  });
-  updateCount();
-}
-function updateCount(){ $("selectedCount").textContent=`${cons.filter(c=>c.checked).length} / ${cons.length}`; }
-function showInfo(c){
-  $("infoTitle").textContent=`${c.label}${c.alias?" • "+c.alias:""}`;
-  $("infoSub").innerHTML=`<b>കോഡ്:</b> ${c.abbr}${c.zodiac?" • രാശി":""}`;
-  $("infoNak").innerHTML=`<b>നക്ഷത്രങ്ങൾ (മൂൺ):</b> ${c.nak||"—"}`;
-  $("infoStars").innerHTML=`<b>പ്രധാന നക്ഷത്രങ്ങൾ:</b> ${c.stars||"—"}`;
-  $("infoCoords").innerHTML=`<b>RA / Dec:</b> ${c.ra.toFixed(2)}h, ${c.dec.toFixed(1)}°`;
-  $("infoCard").classList.add("show");
-}
-function setChecked(fn){ cons.forEach(c=>c.checked=fn(c)); renderChecklist(); needs=true; }
-$("searchBox").addEventListener("input",renderChecklist);
-$("btnZodiacOnly").onclick=()=>setChecked(c=>c.zodiac);
-$("btnKeyOnly").onclick=()=>setChecked(c=>KEY.has(c.abbr));
-$("btnAll").onclick=()=>setChecked(()=>true);
-$("btnClear").onclick=()=>setChecked(()=>false);
-$("closeInfoBtn").onclick=()=>$("infoCard").classList.remove("show");
-
-function toggle(id,get,set){ $(id).addEventListener("click",function(){ set(!get()); this.classList.toggle("active",get()); needs=true; }); }
-toggle("toggleLinesBtn",()=>showLines,v=>showLines=v);
-toggle("toggleArtBtn",()=>showArt,v=>showArt=v);
-toggle("toggleLabelsBtn",()=>showLabels,v=>showLabels=v);
-toggle("toggleBodiesBtn",()=>showBodies,v=>showBodies=v);
-toggle("toggleNakBtn",()=>showNak,v=>showNak=v);
-$("toggleDrawerBtn").onclick=function(){ const d=$("drawer"); d.classList.toggle("hidden"); this.classList.toggle("active",!d.classList.contains("hidden")); };
-$("resetViewBtn").onclick=()=>{yaw=180;pitch=38;fov=75;needs=true};
-
-// ---- ടച്ച് / മൗസ് ----
-const pts=new Map();
-let lastPinch=0,dragging=false,lastX=0,lastY=0,downX=0,downY=0,moved=0;
-const pinchDist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
-canvas.addEventListener("pointerdown",e=>{
-  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  dragging=pts.size===1; lastX=downX=e.clientX; lastY=downY=e.clientY; moved=0;
-  if(pts.size===2) lastPinch=pinchDist();
-});
-window.addEventListener("pointermove",e=>{
-  if(!pts.has(e.pointerId)) return;
-  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  moved=Math.max(moved,Math.hypot(e.clientX-downX,e.clientY-downY));
-  if(pts.size===2){
-    const d=pinchDist(); fov=Math.max(6,Math.min(110,fov*lastPinch/d)); lastPinch=d; needs=true; return;
-  }
-  if(!dragging||compassOn) return;
-  yaw=((yaw-(e.clientX-lastX)*.22*fov/75)%360+360)%360;
-  pitch=Math.max(-10,Math.min(88,pitch+(e.clientY-lastY)*.22*fov/75));
-  lastX=e.clientX; lastY=e.clientY; needs=true;
-});
-function endPtr(e){
-  if(e.type==="pointerup"&&pts.size===1&&moved<6) tap(e.clientX,e.clientY);
-  pts.delete(e.pointerId); dragging=false;
-}
-window.addEventListener("pointerup",endPtr);
-window.addEventListener("pointercancel",endPtr);
-canvas.addEventListener("wheel",e=>{e.preventDefault();fov=Math.max(6,Math.min(110,fov+e.deltaY*.03*fov/75));needs=true},{passive:false});
-function tap(x,y){
-  let best=null,bd=45,fn=null;
-  const chk=(o,f,pen=0)=>{ if(o.sx==null) return; const d=Math.hypot(o.sx-x,o.sy-y)+pen; if(d<bd){bd=d;best=o;fn=f} };
-  cons.forEach(c=>chk(c,showInfo,12));
-  if(showNak) NAK.forEach(n=>chk(n,showNakInfo));
-  if(showBodies) bodies.forEach(b=>chk(b,showBody));
-  if(MESS&&SET.mess!==false) MESS.forEach(o=>chk(o,showMessier));
-  if(best) fn(best);
-}
-
-// ---- GPS / കോമ്പസ് ----
-$("gpsBtn").onclick=()=>{
-  if(!navigator.geolocation) return alert("GPS ലഭ്യമല്ല");
-  navigator.geolocation.getCurrentPosition(p=>{
-    lat=p.coords.latitude; lon=p.coords.longitude; needs=true;
-    $("statusText").textContent=`ലൊക്കേഷൻ: ${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E`;
-  },()=>alert("ലൊക്കേഷൻ അനുമതി ലഭിച്ചില്ല"));
-};
-const orientEvt = "ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation";
-let compassWanted=false;
-function handleOrientation(e){
-  if(e.alpha==null||e.beta==null||e.gamma==null) return;
-  if(!compassOn){ compassOn=true; $("compassBtn").classList.add("active"); }   // സെൻസർ ഉള്ളപ്പോൾ മാത്രം
-  const alpha = e.webkitCompassHeading!=null ? 360-e.webkitCompassHeading : e.alpha;
-  const a=alpha*D,b=e.beta*D,g=e.gamma*D;
-  const vx=-Math.cos(a)*Math.sin(g)-Math.sin(a)*Math.sin(b)*Math.cos(g);
-  const vy=-Math.sin(a)*Math.sin(g)+Math.cos(a)*Math.sin(b)*Math.cos(g);
-  const vz=-Math.cos(b)*Math.cos(g);
-  const ny=(Math.atan2(vx,vy)/D+360)%360, k=1-SET.smooth; yaw=(yaw+(((ny-yaw+540)%360)-180)*k+360)%360;
-  pitch+=(Math.max(-10,Math.min(88,Math.asin(Math.max(-1,Math.min(1,vz)))/D))-pitch)*k;
-  needs=true;
-}
-async function startCompass(gesture){
-  if(compassWanted) return;
-  try{
-    if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
-      if(!gesture) return;                       // iOS: ആദ്യ ടച്ചിൽ അനുമതി ചോദിക്കും
-      if(await DeviceOrientationEvent.requestPermission()!=="granted") return;
-    }
-  }catch{return}
-  window.addEventListener(orientEvt,handleOrientation); compassWanted=true;
-}
-function stopCompass(){
-  window.removeEventListener(orientEvt,handleOrientation);
-  compassWanted=false; compassOn=false; $("compassBtn").classList.remove("active");
-}
-$("compassBtn").onclick=()=>{ if(compassWanted) stopCompass(); else { startCompass(true); goFull(); } };
-startCompass(false);
-window.addEventListener("pointerdown",function f(e){
-  if(e.target.id==="compassBtn") return;
-  window.removeEventListener("pointerdown",f); startCompass(true); if(FULLPREF()) goFull();
-});
-
-// ---- Google Sheet (CSV): മലയാളം പേര്, വിഭാഗം, നക്ഷത്രം, പ്രധാന നക്ഷത്രങ്ങൾ, ചിത്രം URL ----
-function parseCSV(t){
-  const rows=[]; let row=[],cur="",q=false;
-  for(let i=0;i<t.length;i++){
-    const ch=t[i];
-    if(q){ if(ch==='"'){ if(t[i+1]==='"'){cur+='"';i++} else q=false } else cur+=ch; }
-    else if(ch==='"') q=true;
-    else if(ch===","){row.push(cur);cur=""}
-    else if(ch==="\n"||ch==="\r"){ if(ch==="\r"&&t[i+1]==="\n")i++; row.push(cur);rows.push(row);row=[];cur=""; }
-    else cur+=ch;
-  }
-  if(cur||row.length){row.push(cur);rows.push(row)}
-  return rows;
-}
-function loadArt(c){
-  if(!c.artUrl){c.img=null;return}
-  const im=new Image();
-  im.onload=()=>{im._screen=opaqueCorner(im);c.img=im;needs=true}; im.src=c.artUrl;
-}
-async function loadFromCSV(url){
-  const st=$("statusText");
-  try{
-    st.textContent="CSV ലോഡ് ചെയ്യുന്നു...";
-    const all=parseCSV(await (await fetch(url+(url.includes("?")?"&":"?")+"_="+Date.now(),{cache:"no-store"})).text()), rows=all.slice(1);
-    const map=new Map(rows.filter(r=>r[1]).map(r=>[r[1].trim().toUpperCase(),r]));
-    cons.forEach(c=>{
-      const r=map.get(c.abbr); if(!r) return;
-      if(r[3]&&r[3].trim()) c.malayalam=r[3].trim();
-      if(r[2]&&r[2].trim()) c.english=r[2].trim();
-      c.story=(r[11]||"").trim(); c.storyTitle=(r[12]||"").trim(); c.infoText=(r[13]||"").trim();
-      if(r[4]) c.zodiac=/zodiac/i.test(r[4]);
-      c.nak=(r[5]||"").trim(); c.stars=(r[6]||"").trim();
-      const art=(r[7]||"").trim(); if(art&&art!==c.artUrl){c.artUrl=art;loadArt(c)}
-      try{const an=(r[10]||"").trim(); if(an) c.anchors=JSON.parse(an)}catch{}
-    });
-    buildExtras(rows); normNames(); applyGloss(rows); window.SHEETSRC=(LIVE_CSV&&url===LIVE_CSV)?" • ലൈവ് ലിങ്ക്":" • പ്രസിദ്ധീകരിച്ച CSV"; setNotice(rows,all[0]); setEvents(rows); try{localStorage.setItem("nl_csv",url)}catch{}
-    renderChecklist(); needs=true;
-    st.textContent=`CSV അപ്‌ഡേറ്റ് ആയി (${rows.length} വരികൾ)`;
-  }catch(e){ if(LIVE_CSV&&url===LIVE_CSV&&DEFAULT_CSV){ window.SHEETINFO="⚠ ലൈവ് ലിങ്ക് പരാജയപ്പെട്ടു; പ്രസിദ്ധീകരിച്ച CSV ഉപയോഗിക്കുന്നു"; return loadFromCSV(DEFAULT_CSV); } window.SHEETINFO="⚠ ഷീറ്റ് ലോഡ് ആയില്ല: "+(e&&e.message||e); st.textContent="CSV വായിക്കാൻ കഴിഞ്ഞില്ല (ബിൽറ്റ്-ഇൻ ഡാറ്റ ഉപയോഗിക്കുന്നു)"; }
-}
-$("loadCsvBtn").onclick=()=>{ const u=$("csvInput").value.trim(); if(u) loadFromCSV(u); };
-
-// ---- തുടക്കം ----
-resize();
-renderChecklist();
-if(window.innerWidth<700){ $("drawer").classList.add("hidden"); $("toggleDrawerBtn").classList.remove("active"); }
-$("statusText").textContent=`${cons.length} കോൺസ്റ്റലേഷൻ • ${STARS.length} നക്ഷത്രം • ${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E`;
-try{ const u=LIVE_CSV||DEFAULT_CSV||localStorage.getItem("nl_csv"); if(u){$("csvInput").value=u;loadFromCSV(u)} }catch{}
-requestAnimationFrame(frame);
-$("menuBtn").onclick=()=>{ const t=$("toolbar"); t.classList.toggle("hide"); $("menuBtn").textContent=t.classList.contains("hide")?"☰":"✕"; };
-$("toggleCsvBtn").onclick=function(){ const c=$("csvBar"); c.classList.toggle("hide"); this.classList.toggle("active",!c.classList.contains("hide")); };
-$("togglePanBtn").onclick=()=>{ wantPan=true; saveInfo(); openInfo(true); pushInfo(); };
-$("moreBtn").onclick=()=>openInfo(!infoOpen);
-setInterval(pushInfo,1000);
-/* ഷീറ്റ് ഓട്ടോ-റിഫ്രഷ്: ഷീറ്റിൽ അറിയിപ്പ് ഡിലീറ്റ് ചെയ്താൽ പേജ് തുറന്നിരിക്കുമ്പോഴും സ്ക്രോൾ നിൽക്കും */
-(function(){
-  const src=()=>LIVE_CSV||DEFAULT_CSV; let busy=false, last=Date.now();
-  const refresh=async()=>{ if(busy||!src()||document.visibilityState!=="visible") return; busy=true; last=Date.now(); try{ await loadFromCSV(src()); }catch{} busy=false; };
-  setInterval(refresh,60000);
-  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&Date.now()-last>15000) refresh(); });
-})();
-const FULLPREF=()=>{ try{ return localStorage.getItem("aa_full")!=="0"; }catch{ return true; } };
-function goFull(){ const el=document.documentElement; try{ if(!document.fullscreenElement&&el.requestFullscreen) el.requestFullscreen({navigationUI:"hide"}).catch(()=>{}); }catch{} }
-$("toggleFullBtn").onclick=function(){ try{ if(document.fullscreenElement){ document.exitFullscreen(); localStorage.setItem("aa_full","0"); } else { goFull(); localStorage.setItem("aa_full","1"); } }catch{} };
-document.addEventListener("fullscreenchange",()=>{ $("toggleFullBtn").classList.toggle("active",!!document.fullscreenElement); needs=true; });
-// ===== ക്രമീകരണം, ഗ്രിഡ്, ഗ്രഹ ചിത്രം =====
-$("drawerClose").onclick=()=>{ $("drawer").classList.add("hidden"); $("toggleDrawerBtn").classList.remove("active"); };
-const saveSet=()=>{ try{localStorage.setItem("aa_set",JSON.stringify(SET))}catch{} };
-let wl=null;
-async function setAwake(on){ try{ if(on&&navigator.wakeLock) wl=await navigator.wakeLock.request("screen"); else if(wl){ await wl.release(); wl=null; } }catch{} }
-document.addEventListener("visibilitychange",()=>{ if(SET.awake&&document.visibilityState==="visible") setAwake(true); });
-(function(){
-  const sp=document.createElement("div"); sp.className="pan"; sp.id="setPanel";
-  sp.innerHTML=`<h3>ക്രമീകരണം</h3>
-  <label>നക്ഷത്ര തെളിച്ച പരിധി (മാഗ്നിറ്റ്യൂഡ് ≤ <b id="vMag"></b>)<input type="range" id="sMag" min="2" max="6" step=".5"></label>
-  <label>നക്ഷത്ര വലിപ്പം<input type="range" id="sSize" min=".6" max="2" step=".1"></label>
-  <label>പേരുകളുടെ വലിപ്പം<input type="range" id="sLab" min="9" max="20" step="1"></label>
-  <label>കോമ്പസ് സ്മൂത്തിംഗ്<input type="range" id="sSm" min="0" max=".9" step=".05"></label>
-  <label>ചിത്രങ്ങളുടെ തെളിച്ചം<input type="range" id="sArt" min=".1" max="1" step=".05"></label>
-  <label><input type="checkbox" id="cGrid">RA / Dec ഗ്രിഡ്</label>
-  <label><input type="checkbox" id="cEcl">ക്രാന്തിവൃത്തം (സൂര്യപഥം)</label>
-  <label><input type="checkbox" id="cAz">ഉയരം/ദിശ ഗ്രിഡ് (Alt-Az)</label>
-  <label><input type="checkbox" id="cGround">ഭൂമി + സന്ധ്യാ വെളിച്ചം</label>
-  <label><input type="checkbox" id="cNames">നക്ഷത്ര പേരുകൾ</label>
-  <label><input type="checkbox" id="cHud">താഴെ വിവരപ്പെട്ടി (ഉയരം/ദിശ/RA/Dec)</label>
-  <label><input type="checkbox" id="cNight">രാത്രി (ചുവപ്പ്) മോഡ്</label>
-  <label><input type="checkbox" id="cAwake">സ്ക്രീൻ ഓഫാകാതിരിക്കട്ടെ</label>`;
-  document.body.appendChild(sp);
-  const bind=(id,key,bool,fn)=>{ const el=$(id); if(bool) el.checked=SET[key]; else el.value=SET[key];
-    el.oninput=el.onchange=()=>{ SET[key]=bool?el.checked:+el.value; saveSet(); needs=true; if(fn) fn(); }; };
-  const mag=()=>$("vMag").textContent=SET.mag;
-  bind("sMag","mag",false,mag); bind("sSize","ssize"); bind("sLab","lab"); bind("sSm","smooth"); bind("sArt","artA");
-  bind("cGrid","grid",true); bind("cEcl","ecl",true); bind("cAz","azgrid",true); bind("cGround","ground",true); bind("cNames","names",true); bind("cHud","hud",true);
-  bind("cNight","night",true,()=>document.documentElement.classList.toggle("night",SET.night));
-  bind("cAwake","awake",true,()=>setAwake(SET.awake));
-  mag(); document.documentElement.classList.toggle("night",SET.night); if(SET.awake) setAwake(true);
-  $("toggleSetBtn").onclick=function(){ sp.classList.toggle("show"); this.classList.toggle("active",sp.classList.contains("show")); };
-})();
-function drawGuides(lst){
-  const line=(pts,col)=>{ ctx.strokeStyle=col; ctx.lineWidth=1; ctx.beginPath(); let on=false;
-    for(const q of pts){ const p=toScr(q[0],q[1],lst,-5); if(!p){on=false;continue} on?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); on=true; } ctx.stroke(); };
-  if(SET.grid){
-    for(let d=-60;d<=60;d+=30){ const a=[]; for(let h=0;h<=24;h+=.25) a.push([h,d]); line(a,"rgba(148,163,184,.2)"); }
-    for(let h=0;h<24;h+=2){ const a=[]; for(let d=-85;d<=85;d+=5) a.push([h,d]); line(a,"rgba(148,163,184,.2)"); }
-  }
-  if(SET.ecl){ const e=23.4393*D, a=[];
-    for(let l=0;l<=360;l+=3){ const r=l*D; a.push([Math.atan2(Math.cos(e)*Math.sin(r),Math.cos(r))/D/15, Math.asin(Math.sin(e)*Math.sin(r))/D]); }
-    line(a,"rgba(250,204,21,.5)"); }
-  if(SET.azgrid){
-    const pl=(pts,col)=>{ ctx.strokeStyle=col; ctx.lineWidth=1; ctx.beginPath(); let on=false;
-      for(const q of pts){ const p=proj(q[0]*D,q[1]*D); if(!p){on=false;continue} on?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); on=true; } ctx.stroke(); };
-    for(let h=15;h<90;h+=15){ const a=[]; for(let z=0;z<=360;z+=3) a.push([z,h]); pl(a,"rgba(110,231,183,.22)"); }
-    for(let z=0;z<360;z+=30){ const a=[]; for(let h=0;h<=90;h+=5) a.push([z,h]); pl(a,"rgba(110,231,183,.22)"); }
-    ctx.fillStyle="rgba(110,231,183,.7)"; ctx.font="10px system-ui"; ctx.textAlign="center";
-    for(let h=15;h<90;h+=15){ const p=proj(yaw*D,h*D); if(p) ctx.fillText(h+"°",p.x,p.y-2); }
-  }
-}
-const PIMG={};
-function opaqueCorner(im){ try{ const c=document.createElement("canvas"); c.width=c.height=2; const g=c.getContext("2d"); g.drawImage(im,0,0,2,2); return g.getImageData(0,0,1,1).data[3]>250; }catch{ return true; } }
-function planetImg(k){ if(PIMG[k]!==undefined) return PIMG[k]; PIMG[k]=null; const im=new Image(); im.onload=()=>{im._screen=opaqueCorner(im);PIMG[k]=im;needs=true}; im.src="planets/"+k+".png"; return null; }
-const PCOL={mercury:["#e5e7eb","#6b7280"],venus:["#fff6dc","#d6ae68"],mars:["#f7a583","#a23a18"],jupiter:["#f6e2bd","#b4864f"],saturn:["#f4e6bd","#b39a60"]};
-function drawPlanet(b,x,y){
-  const R=Math.min(70,b.rad*Math.pow(75/fov,1.1)); b.R=R;
-  const im=showArt?planetImg(b.key):null; if(im){ ctx.save(); ctx.globalCompositeOperation=im._screen?"screen":"source-over"; ctx.drawImage(im,x-R*1.6,y-R*1.6,R*3.2,R*3.2); ctx.restore(); return; }
-  ctx.save(); ctx.translate(x,y);
-  if(b.key==="sun"){
-    const g=ctx.createRadialGradient(0,0,R*.3,0,0,R*2.4); g.addColorStop(0,"rgba(255,220,120,.9)"); g.addColorStop(1,"rgba(255,200,80,0)");
-    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,R*2.4,0,6.283); ctx.fill();
-    ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(0,0,R,0,6.283); ctx.fill(); ctx.restore(); return;
-  }
-  const c=PCOL[b.key]||[b.col,b.col], sat=b.key==="saturn";
-  if(sat){ ctx.rotate(-.35); ctx.strokeStyle="rgba(225,205,150,.75)"; ctx.lineWidth=Math.max(1.5,R*.3);
-    ctx.beginPath(); ctx.ellipse(0,0,R*1.9,R*.55,0,Math.PI,2*Math.PI); ctx.stroke(); }
-  const g=ctx.createRadialGradient(-R*.35,-R*.35,R*.1,0,0,R); g.addColorStop(0,c[0]); g.addColorStop(1,c[1]);
-  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,R,0,6.283); ctx.fill();
-  if(b.key==="jupiter"&&R>6){ ctx.save(); ctx.beginPath(); ctx.arc(0,0,R,0,6.283); ctx.clip(); ctx.fillStyle="rgba(120,70,30,.35)";
-    [-.55,-.2,.15,.5].forEach(f=>ctx.fillRect(-R,f*R-R*.07,2*R,R*.16)); ctx.restore(); }
-  if(sat){ ctx.strokeStyle="rgba(225,205,150,.75)"; ctx.lineWidth=Math.max(1.5,R*.3);
-    ctx.beginPath(); ctx.ellipse(0,0,R*1.9,R*.55,0,0,Math.PI); ctx.stroke(); }
-  ctx.restore();
-}
-// ===== AASTRORIYAM smart UI: റെയിൽ, തിരയൽ, സമയം, HUD, ഭൂമി =====
-let skyF=0;
-const mixc=(a,b,t)=>{ const q=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), A=q(a), B=q(b); return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(",")})`; };
-function calcSkyF(lst){ const s=bodies.find(b=>b.key==="sun"); if(!s) return 0; const t=Math.max(0,Math.min(1,(horiz(s.ra,s.dec,lst)[1]/D+16)/16)); return t*t*(3-2*t); }
-const SNAME={"6.752,-16.72":"വ്യാധൻ (സിറിയസ്)","6.399,-52.7":"അഗസ്ത്യൻ","18.616,38.78":"അഭിജിത്ത്","5.278,46":"ബ്രഹ്മഹൃദയം","5.242,-8.2":"Rigel","7.655,5.22":"Procyon","1.629,-57.24":"Achernar","22.961,-29.62":"Fomalhaut","20.691,45.28":"Deneb","2.53,89.26":"ധ്രുവൻ","12.443,-63.1":"Acrux","14.064,-60.37":"Hadar"};
-function starLabel(s,p){
-  const nm=SNAME[s[0]+","+s[1]]; if(!nm||!showLabels||!SET.names||skyF>.6) return;
-  ctx.font="11px 'Noto Sans Malayalam',system-ui,sans-serif"; ctx.fillStyle="rgba(226,232,240,.85)"; ctx.textAlign="left"; ctx.fillText(nm,p.x+6,p.y-6); ctx.textAlign="center";
-}
-function drawGround(lst){
-  if(!SET.ground) return;
-  const pts=[]; for(let a=yaw-110;a<=yaw+110;a+=2){ const p=proj((((a%360)+360)%360)*D,0); if(p) pts.push(p); }
-  if(pts.length<2) return;
-  pts.sort((a,b)=>a.x-b.x);
-  let hy=1e9; pts.forEach(p=>{ if(p.x>-50&&p.x<W+50) hy=Math.min(hy,p.y); });
-  if(hy===1e9) hy=pts[0].y;
-  const gl=ctx.createLinearGradient(0,hy-110,0,hy); gl.addColorStop(0,"rgba(120,150,210,0)"); gl.addColorStop(1,`rgba(120,150,210,${.16+.3*skyF})`);
-  ctx.fillStyle=gl; ctx.fillRect(0,hy-110,W,110);
-  ctx.beginPath(); ctx.moveTo(pts[0].x-200,H+300); pts.forEach(p=>ctx.lineTo(p.x,p.y)); ctx.lineTo(pts[pts.length-1].x+200,H+300); ctx.closePath();
-  const gg=ctx.createLinearGradient(0,hy,0,H); gg.addColorStop(0,"rgba(34,48,36,.94)"); gg.addColorStop(1,"rgba(12,18,14,.98)");
-  ctx.fillStyle=gg; ctx.fill();
-}
-const DN=["വടക്ക്","വടക്ക്-കിഴക്ക്","കിഴക്ക്","തെക്ക്-കിഴക്ക്","തെക്ക്","തെക്ക്-പടിഞ്ഞാറ്","പടിഞ്ഞാറ്","വടക്ക്-പടിഞ്ഞാറ്"];
-function drawHUD(lst){
-  const el=$("hud"); if(!SET.hud){ el.style.display="none"; return; }
-  const a=yaw*D, h=pitch*D, dec=Math.asin(Math.sin(h)*sinLat+Math.cos(h)*cosLat*Math.cos(a));
-  const ha=Math.atan2(-Math.sin(a)*Math.cos(h), Math.sin(h)*cosLat-Math.cos(h)*sinLat*Math.cos(a));
-  const ra=(((lst-ha/D/15)%24)+24)%24, rh=Math.floor(ra), rm=Math.round((ra-rh)*60);
-  const off=TOFF?`<div><b>⏱</b> ${TOFF>0?"+":"−"}${Math.abs(Math.round(TOFF/36e5*10)/10)} മണിക്കൂർ</div>`:"";
-  el.style.display="block";
-  el.innerHTML=`<div><b>ഉയരം</b> ${pitch.toFixed(1)}°</div><div><b>ദിശ</b> ${yaw.toFixed(0)}° ${DN[Math.round(yaw/45)%8]}</div><div><b>RA</b> ${rh}h ${rm}m</div><div><b>Dec</b> ${(dec/D).toFixed(1)}°</div><div><b>FOV</b> ${fov.toFixed(0)}°</div>${off}`;
-}
-function goTo(ra,dec,j2000){
-  if(compassWanted) stopCompass();
-  if(j2000) [ra,dec]=precess(ra,dec);
-  const [az,alt]=horiz(ra,dec,getLST()); yaw=az/D; pitch=Math.max(-10,Math.min(88,alt/D)); needs=true;
-}
-function findObjs(q){
-  q=q.trim().toLowerCase(); if(!q) return []; const r=[];
-  cons.forEach(c=>{ if((c.malayalam+" "+(c.alias||"")+" "+c.english+" "+c.abbr).toLowerCase().includes(q)) r.push({n:c.label,go:()=>{ if(!c.checked){c.checked=true;renderChecklist();} goTo(c.ra,c.dec,true); showInfo(c); }}); });
-  bodies.forEach(b=>{ if((b.ml+" "+b.key).toLowerCase().includes(q)) r.push({n:bodyLabel(b),go:()=>{ goTo(b.ra,b.dec,false); showBody(b); }}); });
-  NAK.forEach(n=>{ if((n[0]+" "+n[1]).toLowerCase().includes(q)) r.push({n:n[0]+" (നക്ഷത്രം)",go:()=>{ goTo(n[2],n[3],true); showNakInfo(n); }}); });
-  return r.slice(0,8);
-}
-const toast=t=>{ const e=$("toast"); e.textContent=t; e.style.opacity=1; clearTimeout(toast.t); toast.t=setTimeout(()=>e.style.opacity=0,1500); };
-const toLocal=ms=>new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString().slice(0,16);
-(function(){
-  const tb=$("toolbar");
-  [["toggleGroundBtn","ഭൂമി"],["toggleGridBtn","ഗ്രിഡ്"],["timeBtn","സമയം"],["searchBtn","തിരയുക"]].forEach(([id,t])=>{ const b=document.createElement("button"); b.id=id; b.textContent=t; tb.insertBefore(b,tb.firstChild); });
-  const IC={searchBtn:"🔍",timeBtn:"🕐",toggleGridBtn:"▦",toggleGroundBtn:"🌏",toggleLinesBtn:"✦",toggleArtBtn:"🖼",toggleLabelsBtn:"Aa",toggleBodiesBtn:"🪐",toggleNakBtn:"✺",gpsBtn:"📍",compassBtn:"🧭",resetViewBtn:"🎯",toggleFullBtn:"⛶",toggleCsvBtn:"📄",togglePanBtn:"📅",toggleDrawerBtn:"☰",toggleSetBtn:"⚙"};
-  const ST=["toggleLinesBtn","toggleArtBtn","toggleLabelsBtn","toggleBodiesBtn","toggleNakBtn","toggleGridBtn","toggleGroundBtn","compassBtn","toggleFullBtn"];
-  tb.querySelectorAll("button").forEach(b=>{ b.title=b.textContent.trim(); if(IC[b.id]) b.textContent=IC[b.id]; });
-  tb.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; setTimeout(()=>toast(b.title+(ST.includes(b.id)?(b.classList.contains("active")?" : ഓൺ":" : ഓഫ്"):"")),40); });
-  $("menuBtn").textContent="✕";
-  const sync=()=>{ $("toggleGridBtn").classList.toggle("active",!!SET.grid); $("toggleGroundBtn").classList.toggle("active",!!SET.ground); };
-  sync();
-  $("toggleGridBtn").onclick=()=>{ SET.grid=!SET.grid; SET.azgrid=SET.grid; saveSet(); sync(); $("cGrid").checked=SET.grid; $("cAz").checked=SET.azgrid; needs=true; };
-  $("toggleGroundBtn").onclick=()=>{ SET.ground=!SET.ground; saveSet(); sync(); $("cGround").checked=SET.ground; needs=true; };
-  const PANS=["setPanel","searchPanel","timePanel"];
-  const only=id=>{ PANS.forEach(x=>{ const p=$(x); if(p&&x!==id) p.classList.remove("show"); }); const p=$(id); p.classList.toggle("show"); return p.classList.contains("show"); };
-  const sp=document.createElement("div"); sp.className="pan"; sp.id="searchPanel";
-  sp.innerHTML=`<h3>തിരയുക</h3><input id="qIn" placeholder="രാശി / ഗ്രഹം / നക്ഷത്രം..." style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:rgba(2,6,23,.85);color:var(--text);font-size:13px"><div id="qRes" style="margin-top:6px;display:flex;flex-direction:column;gap:4px"></div>`;
-  document.body.appendChild(sp);
-  $("qIn").addEventListener("input",()=>{ const r=findObjs($("qIn").value), box=$("qRes"); box.innerHTML="";
-    r.forEach(o=>{ const b=document.createElement("button"); b.textContent=o.n; b.style.textAlign="left"; b.onclick=()=>{ o.go(); sp.classList.remove("show"); }; box.appendChild(b); }); });
-  $("searchBtn").onclick=function(){ const on=only("searchPanel"); this.classList.toggle("active",on); if(on) $("qIn").focus(); };
-  const tp=document.createElement("div"); tp.className="pan"; tp.id="timePanel";
-  tp.innerHTML=`<h3>സമയം മാറ്റുക</h3><input type="datetime-local" id="tIn" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:rgba(2,6,23,.85);color:var(--text);font-size:13px"><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:8px"><button data-d="-86400000">−1 ദിവസം</button><button data-d="-3600000">−1 മണിക്കൂർ</button><button data-d="0">ഇപ്പോൾ</button><button data-d="3600000">+1 മണിക്കൂർ</button><button data-d="86400000">+1 ദിവസം</button></div><div class="note" style="margin-top:6px;color:var(--muted)">ആകാശം, ഗ്രഹങ്ങൾ, പഞ്ചാംഗം എല്ലാം ആ സമയത്തേതാകും.</div>`;
-  document.body.appendChild(tp);
-  const upd=()=>{ $("tIn").value=toLocal(Date.now()); needs=true; };
-  tp.querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{ const d=+b.dataset.d; TOFF=d===0?0:TOFF+d; upd(); });
-  $("tIn").onchange=()=>{ const t=new Date($("tIn").value).getTime(); if(!isNaN(t)){ TOFF=t-_rn(); needs=true; } };
-  $("timeBtn").onclick=function(){ const on=only("timePanel"); this.classList.toggle("active",on); if(on) upd(); };
-  const sb=$("toggleSetBtn"), oc=sb.onclick; sb.onclick=function(){ PANS.forEach(x=>{ if(x!=="setPanel"&&$(x)) $(x).classList.remove("show"); }); oc.call(this); };
-  setTimeout(()=>{ const s=$("statusText"); if(s) s.style.display="none"; },7000);
-  window.addEventListener("pointerup",function g(){ window.removeEventListener("pointerup",g); if(typeof FULLPREF==="function"&&FULLPREF()) goFull(); });
-})();
-// ---- മെനു ബാർ: 10 സെക്കൻഡ് പ്രവർത്തനമില്ലെങ്കിൽ സ്വയം മറയും ----
-let menuTimer=null;
-function menuShow(show){
-  $("toolbar").classList.toggle("hide",!show);
-  $("menuBtn").textContent=show?"✕":"☰";
-  clearTimeout(menuTimer);
-  if(show) menuTimer=setTimeout(()=>menuShow(false),Math.max(10000,30000-(Date.now()-APP_T0)));
-}
-$("menuBtn").onclick=()=>menuShow($("toolbar").classList.contains("hide"));
-document.addEventListener("pointerdown",e=>{ if(!$("toolbar").classList.contains("hide")&&e.target.closest(".toolbar,.pan")) menuShow(true); },true);
-menuShow(true);
-const setFH=()=>document.documentElement.style.setProperty("--fh",$("footer").offsetHeight+"px");
-if(window.ResizeObserver) new ResizeObserver(setFH).observe($("footer"));
-setFH();
-// ===== പേരുകൾ: മലയാളം (English) + ഫോണ്ട് ലോഡ് =====
-function normNames(){
-  const TR=new Set(["AQR","ARI","CNC","CAP","GEM","LEO","LIB","PSC","SGR","SCO","TAU","VIR","UMA"]);   // ബ്രാക്കറ്റിൽ ഇംഗ്ലീഷിന്റെ മലയാളം ഉച്ചാരണം മാത്രമുള്ളവ
-  cons.forEach(c=>{
-    const m=(c.malayalam||"").match(/^(.*?)\s*[(（](.*?)[)）]\s*$/);
-    if(m){ c.malayalam=m[1].trim(); if(!TR.has(c.abbr)&&m[2].trim()) c.alias=m[2].trim(); }
-    c.label=`${c.malayalam} (${c.english})`;
-  });
-}
-if(document.fonts&&document.fonts.load){
-  Promise.all([document.fonts.load("600 12px 'Noto Sans Malayalam'","ക്ക സ്റ്റ കുംഭം"),document.fonts.load("400 12px 'Noto Sans Malayalam'","ക്ക സ്റ്റ")]).then(()=>{ needs=true; }).catch(()=>{});
-  document.fonts.ready.then(()=>{ needs=true; });
-}
-// ===== ഷീറ്റിൽ നിന്നുള്ള പേരുകൾ (മലയാളം + English), കഥ / വിശദീകരണം =====
-const BEN={sun:"Sun",moon:"Moon",mercury:"Mercury",venus:"Venus",mars:"Mars",jupiter:"Jupiter",saturn:"Saturn",uranus:"Uranus",neptune:"Neptune",rahu:"Rahu",ketu:"Ketu"};
-const bodyLabel=b=>(SET.en!==false&&BEN[b.key])?`${b.ml} (${BEN[b.key]})`:b.ml;
-const nkLabel=n=>{ const e=(n[1]||"").replace(/\s*\(.*\)\s*$/,"").trim(); return (SET.en!==false&&e)?`${n[0]} (${e})`:n[0]; };
-const escS=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let EXTRA={};
-function buildExtras(rows){
-  EXTRA={};
-  rows.forEach(r=>{ const v=(r[11]||"").trim(), tx=(r[13]||"").trim(); if(!v&&!tx) return; const s={story:v,title:(r[12]||"").trim(),text:tx,img:(r[7]||"").trim()};
-    [(r[1]||"").trim().toUpperCase(),(r[3]||"").trim()].forEach(k=>{ if(k) EXTRA[k]=s; }); });
-}
-const storyFor=keys=>{ for(const k of keys){ if(!k) continue; const s=EXTRA[String(k).toUpperCase()]||EXTRA[k]; if(s) return s; } return null; };
-function setStoryBtn(s){
-  const el=$("infoStory"); if(!el) return;
-  if(!s||(!s.story&&!s.text)){ el.innerHTML=""; return; }
-  el.innerHTML=(s.text?`<div class="stx">${escS(s.text).replace(/\n/g,"<br>")}</div>`:"")+(s.story?`<button id="storyBtn" class="gold" style="margin-top:6px">📖 ${escS(s.title||"കൂടുതൽ അറിയാൻ")}</button>`:"");
-  if(s.story) $("storyBtn").onclick=()=>openStory(s);
-}
-const _si=showInfo, _sb=showBody, _sn=showNakInfo;
-showInfo=function(c){ _si(c); setStoryBtn((c.story||c.infoText)?{story:c.story,title:c.storyTitle,text:c.infoText}:storyFor([c.abbr,c.malayalam,c.english])); if(c.artUrl) addCardImg(c.artUrl,"",110); };
-showBody=function(b){ _sb(b); setStoryBtn(storyFor([b.key,b.ml])); };
-showNakInfo=function(n){ _sn(n); setStoryBtn(storyFor([n[0]])); };
-function fmtStory(t){
-  return escS(t).split(/\n{2,}/).map(p=>{ const im=p.trim().match(/^(https?:\/\/\S+\.(?:png|jpe?g|webp|gif))$/i);
-    return im?`<img src="${im[1]}" style="max-width:100%;border-radius:8px;margin:6px 0">`:`<p>${p.replace(/\n/g,"<br>")}</p>`; }).join("");
-}
-async function openStory(s){
-  $("storyTitle").textContent=s.title||"കഥ / വിശദീകരണം"; $("storyPanel").style.display="flex";
-  const box=$("storyBody"), v=(s.story||"").trim(); box.scrollTop=0; box.innerHTML="<p>ലോഡ് ചെയ്യുന്നു...</p>";
-  let m;
-  if((m=v.match(/docs\.google\.com\/document\/d\/([\w-]+)/))||(m=v.match(/^([\w-]{25,})$/))){
-    box.innerHTML=`<iframe class="stf" src="https://docs.google.com/document/d/${m[1]}/pub?embedded=true"></iframe><p><a href="https://docs.google.com/document/d/${m[1]}/pub" target="_blank" rel="noopener">പുതിയ ടാബിൽ തുറക്കുക</a></p>`;
-  } else if(/\.html?$/i.test(v)){
-    let t=""; try{ t=await (await fetch(v)).text(); }catch{}
-    if(t&&!/<html|<!doctype/i.test(t)){
-      const base=new URL("stories/",location.href).href;
-      box.innerHTML='<iframe class="stf"></iframe>';
-      box.firstChild.srcdoc='<!DOCTYPE html><html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+base+'"><link rel="stylesheet" href="story.css"></head><body><div id="bar"></div><main><div class="tools"><button data-fs="-1">A−</button><button data-fs="1">A+</button></div>'+t+'</main><script src="story.js"><\/script></body></html>';
-    } else box.innerHTML=`<iframe class="stf" src="${escS(v)}"></iframe>`;
-  }
-  else if(/\.(md|txt)$/i.test(v)){ try{ box.innerHTML=fmtStory(await (await fetch(v)).text()); }catch{ box.innerHTML="<p>ഫയൽ തുറക്കാൻ കഴിഞ്ഞില്ല.</p>"; } }
-  else box.innerHTML=fmtStory(v);
-}
-(function(){
-  const st=document.createElement("style");
-  st.textContent="#storyPanel{position:fixed;left:8px;right:8px;bottom:8px;top:16%;z-index:45;display:none;flex-direction:column;background:rgba(11,18,36,.97);border:1px solid var(--border);border-radius:14px;backdrop-filter:blur(10px)}#storyHead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);font-weight:700;color:var(--accent2)}#storyBody{flex:1;overflow-y:auto;padding:10px 14px;font-size:14px;line-height:1.8;color:#e2e8f0}#storyBody p{margin:0 0 .8em}iframe.stf{width:100%;height:60vh;border:1px solid var(--border);border-radius:8px;background:#fff}";
-  document.head.appendChild(st);
-  const sp=document.createElement("div"); sp.id="storyPanel";
-  sp.innerHTML='<div id="storyHead"><span id="storyTitle"></span><button id="storyClose" style="padding:2px 9px">✕</button></div><div id="storyBody"></div>';
-  document.body.appendChild(sp);
-  $("storyClose").onclick=()=>{ sp.style.display="none"; $("storyBody").innerHTML=""; };
-  const setp=$("setPanel");
-  if(setp){ const l=document.createElement("label"); l.innerHTML='<input type="checkbox" id="cEn">പേരുകളിൽ ഇംഗ്ലീഷ് (ബ്രാക്കറ്റിൽ)'; setp.appendChild(l);
-    const el=$("cEn"); el.checked=SET.en!==false; el.onchange=()=>{ SET.en=el.checked; if(typeof saveSet==="function") saveSet(); needs=true; }; }
-})();
-fetch("art.json").then(r=>r.json()).then(j=>{ cons.forEach(c=>{ const a=j[c.abbr]; if(!a||c.artUrl) return; c.anchors=a.anchors; c.artUrl="art/"+a.file; loadArt(c); }); needs=true; }).catch(()=>{});
-// ===== നക്ഷത്രം / ഗ്രഹം വിവര കാർഡിൽ ചിത്രം =====
-buildExtras=function(rows){
-  EXTRA={};
-  rows.forEach(r=>{ const v=(r[11]||"").trim(), im=(r[7]||"").trim(), tx=(r[13]||"").trim(); if(!v&&!im&&!tx) return;
-    const s={story:v,title:(r[12]||"").trim(),img:im,text:tx};
-    [(r[1]||"").trim().toUpperCase(),(r[3]||"").trim()].forEach(k=>{ if(k) EXTRA[k]=s; }); });
-};
-function addCardImg(src,cap,w){
-  const el=$("infoStory"); if(!el||!src) return;
-  el.insertAdjacentHTML("afterbegin",`<img src="${escS(src)}" alt="" onerror="this.style.display='none'" style="display:block;width:100%;max-width:${w||240}px;border-radius:12px;margin:6px 0" onload="this.nextElementSibling&&(this.nextElementSibling.style.display='block')">${cap?`<div style="display:none;font-size:10px;color:#94a3b8;margin-bottom:4px">${cap}</div>`:""}`);
-}
-const nkNo=n=>String(NAK.indexOf(n)+1).padStart(2,"0");
-const _sn2=showNakInfo, _sb2=showBody;
-showNakInfo=function(n){ _sn2(n); const e=EXTRA[n[0]]; addCardImg((e&&e.img)||`nak/${nkNo(n)}.png`); };
-showBody=function(b){ _sb2(b); if(b.key==="moon"||b.ring) return; const e=EXTRA[b.key.toUpperCase()]||EXTRA[b.ml]; addCardImg((e&&e.img)||`planets/${b.key}.png`,"ഗ്രഹത്തിന്റെ ചിത്രം വലിപ്പത്തിന്റെ അനുപാതത്തിൽ (സ്കെയിലിൽ) അല്ല"); };
-// ===== നക്ഷത്ര കാർഡ്: രാശി, ക്രമം, ഇപ്പോഴത്തെ ഉയരം, ഉദയാസ്തമയം; കാർഡ് ഫൂട്ടറിന് മുകളിൽ =====
-const placeCard=()=>{ const f=$("footer"); $("infoCard").style.bottom=((f?f.offsetHeight:50)+18)+"px"; };
-const fmtDM=x=>{ const d=Math.floor(x), m=Math.round((x-d)*60); return m===60?`${d+1}°00′`:`${d}°${String(m).padStart(2,"0")}′`; };
-function starRS(ra,dec){
-  const [r2,d2]=precess(ra,dec), d0=dayStartMs(), out={rise:null,set:null}, step=6e5; let prev=null;
-  for(let i=0;i<=144;i++){ const t=d0+i*step, v=horiz(r2,d2,getLST(t))[1]/D+0.5667;
-    if(prev!==null){ const f=prev/(prev-v);
-      if(prev<0&&v>=0&&!out.rise) out.rise=t-step+f*step;
-      if(prev>=0&&v<0&&!out.set) out.set=t-step+f*step; }
-    prev=v; }
-  return out;
-}
-setStoryBtn=function(s){
-  const el=$("infoStory"); if(!el) return;
-  if(!s||!s.story){ el.innerHTML=""; return; }
-  el.innerHTML=`<button id="storyBtn" class="gold" style="margin-top:6px">📖 ${escS(s.title||"കഥ / വിശദീകരണം വായിക്കാം")}</button>`;
-  $("storyBtn").onclick=()=>openStory(s);
-};
-const _sn3=showNakInfo, _si3=showInfo, _sb3=showBody;
-showNakInfo=function(n){
-  _sn3(n);
-  const i=NAK.indexOf(n), a=i*360/27, b=(i+1)*360/27, ra=Math.floor(a/30), rb=Math.floor((b-1e-6)/30);
-  const [r2,d2]=precess(n[2],n[3]), [az,al]=horiz(r2,d2,getLST()), alt=al/D, rs=starRS(n[2],n[3]);
-  const moonHere=ephem(Date.now()).find(o=>o.key==="moon").nak===i;
-  $("infoNak").innerHTML=`<b>ക്രമം:</b> ${i+1} / 27 • <b>രാശി:</b> ${RASI[ra]} ${fmtDM(a%30)} – ${ra===rb?"":RASI[rb]+" "}${fmtDM(b%30===0?30:b%30)}${moonHere?"<br>🌙 <b>ഇപ്പോൾ ചന്ദ്രൻ ഈ നക്ഷത്രത്തിലാണ്</b>":""}`;
-  $("infoStars").innerHTML=`<b>ഇപ്പോൾ:</b> ${alt>0?`${alt.toFixed(0)}° ഉയരം, ${DN[Math.round(az/D/45)%8]}`:"ചക്രവാളത്തിന് താഴെ"}<br><b>ഉദയം:</b> ${fmt(rs.rise)} • <b>അസ്തമയം:</b> ${fmt(rs.set)}`;
-  placeCard();
-};
-showInfo=function(c){ _si3(c); placeCard(); };
-showBody=function(b){ _sb3(b); placeCard(); };
-fetch("art/art.json").then(r=>r.ok?r.json():null).then(j=>{
-  if(!j) return;
-  cons.forEach(c=>{ const e=j[c.abbr]; if(!e||c.artUrl) return; c.artUrl=e.file; c.anchors=e.anchors||null; loadArt(c); });
-}).catch(()=>{});
-// ===== patch13: ഫോക്കസ് ചിത്രം, ഇന്ത്യൻ/IAU വരകൾ, മെസ്സിയർ, ഇന്ന് രാത്രി, കലണ്ടർ, ✕ ബട്ടണുകൾ =====
-let FOCUS=null, PIN=null, PINT=0, MESS=null, INDIAN=null;
-function pickFocus(lst){
-  if(PIN&&Date.now()-PINT<12000){ const c=cons.find(x=>x.abbr===PIN); if(c&&c.img) return c; }
-  let best=null, bd=1e9; const cx=W/2, cy=H/2;
-  for(const c of cons){ if(!c.checked||!c.img) continue; const p=toScr(c.ra,c.dec,lst,-5); if(!p) continue; const d=Math.hypot(p.x-cx,p.y-cy); if(d<bd){bd=d;best=c;} }
-  return bd<Math.min(W,H)*0.55?best:null;
-}
-const _si4=showInfo; showInfo=function(c){ _si4(c); PIN=c.abbr; PINT=Date.now(); needs=true; };
-fetch("stars.json").then(r=>r.json()).then(a=>{ if(Array.isArray(a)&&a.length>1500){ STARS.length=0; a.forEach(s=>STARS.push(s)); needs=true; } }).catch(()=>{});
-fetch("messier.json").then(r=>r.json()).then(a=>{ if(Array.isArray(a)&&a.length){ MESS=a; needs=true; } }).catch(()=>{});
-fetch("indian.json").then(r=>r.json()).then(a=>{ if(Array.isArray(a)&&a.length){ INDIAN=a; needs=true; } }).catch(()=>{});
-function drawIndian(lst){
-  if(!INDIAN||SET.ind===false) return;
-  ctx.strokeStyle="rgba(251,146,60,.85)"; ctx.lineWidth=1.7;
-  for(const f of INDIAN) for(const poly of f.l){ ctx.beginPath(); let on=false;
-    for(const q of poly){ const p=toScr(q[0],q[1],lst,-5); if(!p){on=false;continue} on?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); on=true; } ctx.stroke(); }
-  if(showLabels){ ctx.font=`600 ${Math.max(10,SET.lab-1)}px 'Noto Sans Malayalam',system-ui,sans-serif`; ctx.fillStyle="#fdba74"; ctx.textAlign="center";
-    for(const f of INDIAN){ const p=toScr(f.c[0],f.c[1],lst,-5); if(p) ctx.fillText(f.n,p.x,p.y+14); } }
-}
-const MT=t=>t==="gc"?"ഗോളീയ താരവ്യൂഹം":(t==="oc"||t==="ocl"||t==="as")?"ഓപ്പൺ താരവ്യൂഹം":t==="pn"?"ഗ്രഹ നീഹാരിക":(t==="snr"||t==="sn")?"സൂപ്പർനോവ അവശിഷ്ടം":/^g/.test(t||"")?"ഗാലക്സി":"നീഹാരിക / മറ്റുള്ളവ";
-const MCOL=t=>t==="gc"?"#a7f3d0":(t==="oc"||t==="ocl"||t==="as")?"#fde68a":/^g/.test(t||"")?"#fda4af":"#93c5fd";
-function drawDSO(lst){
-  if(!MESS||SET.mess===false) return;
-  const lim=fov>60?6:fov>30?8:11, r=Math.min(12,3+1.3*Math.pow(75/fov,.8));
-  ctx.lineWidth=1.3; ctx.font="10px system-ui"; ctx.textAlign="center";
-  for(const o of MESS){ o.sx=null; if(o.mag>lim) continue; const p=toScr(o.ra,o.dec,lst,-2); if(!p) continue; o.sx=p.x; o.sy=p.y;
-    ctx.strokeStyle=MCOL(o.t); ctx.beginPath();
-    if(/^g/.test(o.t)&&o.t!=="gc") ctx.ellipse(p.x,p.y,r*1.4,r*.7,-.5,0,6.283); else ctx.arc(p.x,p.y,r,0,6.283);
-    ctx.stroke(); if(showLabels&&(fov<50||o.mag<=5)){ ctx.fillStyle=MCOL(o.t); ctx.fillText(o.id,p.x,p.y-r-3); } }
-}
-const MNOTE={M1:"ഞണ്ട് നീഹാരിക (ഇടവം): 1054-ൽ ചൈനീസ് ജ്യോതിശാസ്ത്രജ്ഞർ കണ്ട സൂപ്പർനോവയുടെ അവശിഷ്ടം. ഏകദേശം 6,500 പ്രകാശവർഷം അകലെ.",
- M13:"ഹെർക്കുലീസിലെ ഗോളീയ താരവ്യൂഹം: ലക്ഷക്കണക്കിന് നക്ഷത്രങ്ങൾ. ഏകദേശം 22,000 പ്രകാശവർഷം അകലെ.",
- M31:"ആൻഡ്രോമിഡ ഗാലക്സി: നമ്മുടെ ഏറ്റവും അടുത്ത വലിയ ഗാലക്സി, ഏകദേശം 25 ലക്ഷം പ്രകാശവർഷം അകലെ. ഇരുണ്ട ആകാശത്ത് കണ്ണുകൊണ്ട് കാണാം.",
- M33:"ത്രികോണ ഗാലക്സി: ഏകദേശം 27 ലക്ഷം പ്രകാശവർഷം അകലെ. വളരെ ഇരുണ്ട ആകാശത്ത് മാത്രം കാണാം.",
- M42:"ഒറയോൺ നീഹാരിക: വേട്ടക്കാരന്റെ വാളിൽ. ഏകദേശം 1,300 പ്രകാശവർഷം അകലെ; പുതിയ നക്ഷത്രങ്ങൾ ജനിക്കുന്ന സ്ഥലം.",
- M45:"കാർത്തിക (Pleiades): ഇടവം രാശിയിലെ നക്ഷത്രക്കൂട്ടം, ഏകദേശം 440 പ്രകാശവർഷം അകലെ. ഇന്ത്യൻ പാരമ്പര്യത്തിലെ കാർത്തിക നക്ഷത്രം.",
- M44:"പ്രേസെപെ / Beehive: കർക്കടകത്തിലെ ഓപ്പൺ താരവ്യൂഹം, പൂയം നക്ഷത്രത്തിന് സമീപം. കണ്ണുകൊണ്ട് മങ്ങിയ മേഘം പോലെ കാണാം.",
- M57:"വളയ നീഹാരിക (Ring Nebula): ലൈറ രാശിയിലെ ഗ്രഹ നീഹാരിക. ദൂരദർശിനിയിൽ വളയം പോലെ കാണാം.",
- M27:"ഡംബെൽ നീഹാരിക: വൾപെക്കുലയിലെ ഗ്രഹ നീഹാരിക.",
- M8:"ലഗൂൺ നീഹാരിക: ധനു രാശിയിലെ വലിയ നീഹാരിക.",
- M20:"ട്രിഫിഡ് നീഹാരിക: ധനു രാശിയിൽ.",
- M51:"വേൾപൂൾ ഗാലക്സി: വേട്ടനായ്ക്കൾ (Canes Venatici) രാശിയിലെ സർപ്പിള ഗാലക്സി.",
- M81:"ബോഡ്സ് ഗാലക്സി: സപ്തർഷി (Ursa Major) രാശിയിൽ.",
- M82:"സിഗാർ ഗാലക്സി: M81-ന് അടുത്ത്, സപ്തർഷി രാശിയിൽ.",
- M87:"കന്നി രാശിയിലെ ഭീമൻ ദീർഘവൃത്ത ഗാലക്സി. ആദ്യമായി തമോഗർത്തത്തിന്റെ ചിത്രം (2019) എടുത്തത് ഇതിലാണ്.",
- M104:"സോംബ്രെറോ ഗാലക്സി: കന്നി രാശിയിൽ.",
- M22:"ധനു രാശിയിലെ ശോഭയുള്ള ഗോളീയ താരവ്യൂഹം.",
- M7:"ടോളമിയുടെ താരവ്യൂഹം: വൃശ്ചികത്തിലെ വാലിനടുത്ത്, കണ്ണുകൊണ്ട് കാണാം.",
- M6:"ശലഭ താരവ്യൂഹം: വൃശ്ചികത്തിൽ.",
- M35:"മിഥുനത്തിലെ ഓപ്പൺ താരവ്യൂഹം."};
-function showMessier(o){
-  const [r2,d2]=precess(o.ra,o.dec), [az,al]=horiz(r2,d2,getLST()), alt=al/D, rs=starRS(o.ra,o.dec);
-  $("infoTitle").textContent=`${o.id}${o.n?" • "+o.n:""}`;
-  $("infoSub").innerHTML=`<b>തരം:</b> ${MT(o.t)} • <b>തെളിച്ചം:</b> ${o.mag}`;
-  $("infoNak").innerHTML=""; 
-  $("infoStars").innerHTML=`<b>ഇപ്പോൾ:</b> ${alt>0?`${alt.toFixed(0)}° ഉയരം, ${DN[Math.round(az/D/45)%8]}`:"ചക്രവാളത്തിന് താഴെ"}<br><b>ഉദയം:</b> ${fmt(rs.rise)} • <b>അസ്തമയം:</b> ${fmt(rs.set)}`;
-  $("infoCoords").innerHTML=`<b>RA / Dec:</b> ${o.ra.toFixed(2)}h, ${o.dec.toFixed(1)}°`;
-  $("infoCard").classList.add("show");
-  const ex=EXTRA[o.id]||EXTRA[o.id.toUpperCase()];
-  setStoryBtn(ex&&ex.story?ex:null);
-  if(MNOTE[o.id]) $("infoStory").insertAdjacentHTML("afterbegin",`<div style="margin-top:6px;color:#e2e8f0">${escS(MNOTE[o.id])}</div>`);
-  addCardImg((ex&&ex.img)||`messier/${o.id}.jpg`); placeCard();
-}
-// ---- ഇന്ന് രാത്രി ----
-const METEORS=[[1,3,"ക്വാഡ്രാന്റിഡ്സ്",80],[4,22,"ലൈറിഡ്സ്",18],[5,6,"എറ്റ അക്വേറിഡ്സ്",50],[7,30,"ദക്ഷിണ ഡെൽറ്റ അക്വേറിഡ്സ്",25],[8,12,"പെർസിഡ്സ്",100],[10,21,"ഓറിയണിഡ്സ്",20],[11,17,"ലിയോണിഡ്സ്",15],[12,14,"ജെമിനിഡ്സ്",150]];
-const MONM=["ജനുവരി","ഫെബ്രുവരി","മാർച്ച്","ഏപ്രിൽ","മേയ്","ജൂൺ","ജൂലൈ","ഓഗസ്റ്റ്","സെപ്റ്റംബർ","ഒക്ടോബർ","നവംബർ","ഡിസംബർ"];
-const WDM=["ഞായർ","തിങ്കൾ","ചൊവ്വ","ബുധൻ","വ്യാഴം","വെള്ളി","ശനി"];
-function nextMeteorTxt(){
-  const n=new Date(Date.now()), t=new Date(n.getFullYear(),n.getMonth(),n.getDate()); let best=null;
-  for(const y of [t.getFullYear(),t.getFullYear()+1]) for(const [mo,da,nm,z] of METEORS){ const d=new Date(y,mo-1,da); if(d>=t&&(!best||d<best.d)) best={d,nm,z}; }
-  const days=Math.round((best.d-t)/864e5);
-  return `<b>${best.nm}</b> — ${MONM[best.d.getMonth()]} ${best.d.getDate()}${days?` (${days} ദിവസം കഴിഞ്ഞ്)`:" (ഇന്ന്)"}, മണിക്കൂറിൽ ഏകദേശം ${best.z}`;
-}
-function darkTimes(){
-  const d0=dayStartMs()+12*36e5; let a=null,b=null,prev=null;
-  for(let i=0;i<=288;i++){ const t=d0+i*3e5, s=ephem(t).find(o=>o.key==="sun"), al=horiz(s.ra,s.dec,getLST(t))[1]/D;
-    if(prev!==null){ if(prev>=-18&&al<-18&&a===null) a=t; if(prev<-18&&al>=-18&&a!==null&&b===null) b=t; } prev=al; }
-  return [a,b];
-}
-function tonightHTML(){
-  const now=Date.now(), E=ephem(now), mo=E.find(o=>o.key==="moon"), rs=riseSet(dayStartMs()), g=grahaData(), [da,db]=darkTimes();
-  const d=new Date(now);
-  let h=`<div class="sec">${d.getDate()} ${MONM[d.getMonth()]} ${d.getFullYear()}, ${WDM[d.getDay()]}</div>`;
-  h+=`<div><b>പൂർണ്ണ ഇരുട്ട്:</b> ${da?fmt(da):"—"} മുതൽ ${db?fmt(db):"—"} വരെ</div>`;
-  h+=`<div class="sec">🌙 ചന്ദ്രൻ</div><div>${tithiName(mo.el)} • ${NAK[mo.nak][0]} • ${Math.round(mo.lit*100)}% പ്രകാശം<br>ഉദയം ${fmt(rs.moon.rise)} • അസ്തമയം ${fmt(rs.moon.set)}<br><span style="color:#94a3b8">${mo.lit>.6?"ചന്ദ്രപ്രകാശം കൂടുതൽ: മങ്ങിയ വസ്തുക്കൾ കാണാൻ പ്രയാസം.":"ഇരുണ്ട ആകാശം: മങ്ങിയ വസ്തുക്കൾ കാണാൻ നല്ല സമയം."}</span></div>`;
-  const pl=g.items.filter(i=>["കു","ബു","ഗു","ശു","ശ"].includes(i.n)), vis=pl.filter(i=>i.vis&&i.vis!=="കാണാനാവില്ല"), hid=pl.filter(i=>i.vis==="കാണാനാവില്ല");
-  h+=`<div class="sec">🪐 ഗ്രഹങ്ങൾ</div>`+(vis.length?vis.map(i=>`<div>${i.name}: ${i.vis} (ഉദയം ${i.rise}, അസ്തമയം ${i.set})</div>`).join(""):"<div>ഇന്ന് കാണാവുന്ന ഗ്രഹങ്ങൾ ഇല്ല.</div>")+(hid.length?`<div style="color:#94a3b8">കാണാനാവാത്തവ: ${hid.map(i=>i.name).join(", ")}</div>`:"");
-  const lst=getLST(now), up=[];
-  for(const c of cons){ if(!KEY.has(c.abbr)) continue; const [r2,d2]=precess(c.ra,c.dec), [az,al]=horiz(r2,d2,lst); if(al/D>30) up.push([al/D,az,c]); }
-  up.sort((x,y)=>y[0]-x[0]);
-  h+=`<div class="sec">✦ ഇപ്പോൾ ആകാശത്ത് ഉയരത്തിൽ</div>`+(up.length?up.slice(0,6).map(u=>`<div>${u[2].label} — ${u[0].toFixed(0)}°, ${DN[Math.round(u[1]/D/45)%8]}</div>`).join(""):"<div>—</div>");
-  if(MESS){ const ms=[]; for(const o of MESS){ if(o.mag>6.5) continue; const [r2,d2]=precess(o.ra,o.dec), al=horiz(r2,d2,lst)[1]/D; if(al>25) ms.push([o.mag,o]); } ms.sort((x,y)=>x[0]-y[0]);
-    if(ms.length) h+=`<div class="sec">✧ മെസ്സിയർ (കാണാൻ നല്ലത്)</div>`+ms.slice(0,5).map(x=>`<div>${x[1].id} ${x[1].n||""} (തെളിച്ചം ${x[1].mag})</div>`).join(""); }
-  h+=`<div class="sec">☄ അടുത്ത ഉൽക്കാവർഷം</div><div>${nextMeteorTxt()}</div>`;
-  return h;
-}
-// ---- മാസ കലണ്ടർ: തിഥി, നക്ഷത്രം (രാവിലെ 6 മണിക്ക്, അവസാന സമയം സഹിതം) ----
-let calY=null, calM=null;
-const tShort=el=>{ const i=Math.floor(el/12); return i===14?"പൗർണ്ണമി":i===29?"അമാവാസി":(i<15?"ശു ":"കൃ ")+TN[i%15]; };
-const hm=(e,day)=>fmt(e)+(new Date(e).getDate()!==day?" (+1)":"");
-function calHTML(y,m){
-  const n=new Date(y,m+1,0).getDate(), td=new Date(Date.now());
-  let h=`<table class="cal"><tr><td>തീയതി</td><td>തിഥി (വരെ)</td><td>നക്ഷത്രം (വരെ)</td></tr>`;
-  for(let d=1;d<=n;d++){
-    const ms=new Date(y,m,d,6,0,0).getTime(), mo=moonOf(ms), te=tithiEnd(ms), ne=nakEnd(ms), ts=tShort(mo.el);
-    const today=(td.getFullYear()===y&&td.getMonth()===m&&td.getDate()===d), sp=/പൗർണ്ണമി|അമാവാസി|ഏകാദശി/.test(ts);
-    h+=`<tr class="${today?"today":""} ${sp?"sp":""}"><td>${d} ${WDM[new Date(y,m,d).getDay()].slice(0,2)}</td><td>${ts}<br><span style="color:#94a3b8">${hm(te,d)}</span></td><td>${NAK[mo.nak][0]}<br><span style="color:#94a3b8">${hm(ne,d)}</span></td></tr>`; }
-  return h+`</table><div style="color:#94a3b8;font-size:10px">രാവിലെ 6 മണിയിലെ നിലയാണ്; ഏകദേശ കണക്ക്.</div>`;
-}
-// ---- പാനലുകൾ, ✕ ബട്ടണുകൾ, റെയിൽ ബട്ടണുകൾ ----
-(function(){
-  const GROUP=[["setPanel","toggleSetBtn"],["searchPanel","searchBtn"],["timePanel","timeBtn"],["tonightPanel","tonightBtn"],["calPanel","calBtn"]];
-  const addClose=(el,btn)=>{ if(!el||el.querySelector(".xclose")) return; const b=document.createElement("button"); b.className="xclose"; b.textContent="✕";
-    b.onclick=()=>{ el.classList.remove("show"); if(btn&&$(btn)) $(btn).classList.remove("active"); }; el.insertBefore(b,el.firstChild); };
-  const mkPanel=id=>{ const p=document.createElement("div"); p.className="pan"; p.id=id; document.body.appendChild(p); return p; };
-  const tb=$("toolbar");
-  const mkBtn=(id,ic,title)=>{ const b=document.createElement("button"); b.id=id; b.textContent=ic; b.title=title; tb.insertBefore(b,tb.firstChild); return b; };
-  const tp=mkPanel("tonightPanel"), cp=mkPanel("calPanel");
-  const openOnly=(id,btn)=>{ GROUP.forEach(([p,b])=>{ if(p!==id){ const e=$(p); if(e) e.classList.remove("show"); if($(b)) $(b).classList.remove("active"); } });
-    const e=$(id); e.classList.toggle("show"); $(btn).classList.toggle("active",e.classList.contains("show")); return e.classList.contains("show"); };
-  const renderCal=()=>{ cp.innerHTML=`<h3>🗓 ${MONM[calM]} ${calY}</h3><div style="display:flex;gap:6px;margin:4px 0"><button id="calPrev">◀</button><button id="calNow">ഈ മാസം</button><button id="calNext">▶</button></div>`+calHTML(calY,calM); addClose(cp,"calBtn");
-    $("calPrev").onclick=()=>{ calM--; if(calM<0){calM=11;calY--;} renderCal(); }; $("calNext").onclick=()=>{ calM++; if(calM>11){calM=0;calY++;} renderCal(); };
-    $("calNow").onclick=()=>{ const n=new Date(Date.now()); calY=n.getFullYear(); calM=n.getMonth(); renderCal(); }; };
-  const bi=mkBtn("toggleIndBtn","🕉","ഇന്ത്യൻ വരകൾ"), bc=mkBtn("calBtn","🗓","മാസ കലണ്ടർ"), bt=mkBtn("tonightBtn","🔭","ഇന്ന് രാത്രി");
-  bi.classList.toggle("active",SET.ind!==false);
-  bi.onclick=()=>{ SET.ind=SET.ind===false; saveSet(); bi.classList.toggle("active",SET.ind!==false); if($("cInd")) $("cInd").checked=SET.ind!==false; needs=true; toast("ഇന്ത്യൻ വരകൾ : "+(SET.ind!==false?"ഓൺ":"ഓഫ്")); };
-  bt.onclick=()=>{ if(openOnly("tonightPanel","tonightBtn")){ tp.innerHTML=`<h3>🔭 ഇന്ന് രാത്രി</h3>`+tonightHTML(); addClose(tp,"tonightBtn"); } };
-  bc.onclick=()=>{ if(openOnly("calPanel","calBtn")){ const n=new Date(Date.now()); if(calY===null){calY=n.getFullYear();calM=n.getMonth();} renderCal(); } };
-  // മറ്റ് പാനലുകൾ തുറക്കുമ്പോൾ പുതിയവ അടയ്ക്കുക
-  ["toggleSetBtn","searchBtn","timeBtn"].forEach(id=>{ const b=$(id), o=b.onclick; b.onclick=function(e){ ["tonightPanel","calPanel"].forEach((p,i)=>{ $(p).classList.remove("show"); $(["tonightBtn","calBtn"][i]).classList.remove("active"); }); return o.call(this,e); }; });
-  GROUP.forEach(([p,b])=>addClose($(p),b));
-  const ip=$("infoPanel"); if(ip&&!ip.querySelector(".xclose")){ const b=document.createElement("button"); b.className="xclose"; b.textContent="✕"; b.onclick=()=>openInfo(false); ip.appendChild(b); }
-  const setp=$("setPanel");
-  if(setp){ const mk=(id,txt,key,def)=>{ const l=document.createElement("label"); l.innerHTML=`<input type="checkbox" id="${id}">${txt}`; setp.appendChild(l); const el=$(id); el.checked=def?SET[key]!==false:!!SET[key]; el.onchange=()=>{ SET[key]=el.checked; saveSet(); needs=true; if(key==="ind") bi.classList.toggle("active",el.checked); }; };
-    mk("cInd","ഇന്ത്യൻ നക്ഷത്ര വരകൾ (ഓറഞ്ച്)","ind",true); mk("cMess","മെസ്സിയർ വസ്തുക്കൾ","mess",true); mk("cArtAll","എല്ലാ രാശി ചിത്രങ്ങളും ഒരുമിച്ച് (സാധാരണ: ഫോക്കസിലുള്ളത് മാത്രം)","artAll",false);
-    const lg=document.createElement("div"); lg.style.cssText="margin-top:8px;font-size:11px;color:#94a3b8"; lg.innerHTML='<span style="color:#38bdf8">▬▬</span> IAU രാശി വരകൾ &nbsp; <span style="color:#fb923c">▬▬</span> ഇന്ത്യൻ രൂപങ്ങൾ'; setp.appendChild(lg); }
-})();
-
-// ===== patch14: സഹായ വിൻഡോ, ക്ലോസ് ചെയ്യാവുന്ന ബോക്സുകൾ, 30 സെക്കൻഡ് ഓട്ടോ-ഹൈഡ് =====
-(function(){
-  const $$=id=>document.getElementById(id);
-  const st=document.createElement("style");
-  st.textContent="#helpWin{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.6)}#helpWin .hb{position:relative;max-width:min(92vw,420px);max-height:84vh;overflow:auto;padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--border);color:var(--text);font-size:13px;line-height:1.7}#helpWin h3{margin:0 0 6px;color:var(--accent)}#helpWin ul{margin:6px 0 10px;padding-left:18px}#helpWin .hx{position:absolute;right:8px;top:8px;padding:2px 8px}#hudX{pointer-events:auto}#ftx{position:absolute;right:6px;top:4px;padding:0 6px;font-size:11px}";
-  document.head.appendChild(st);
-  const w=document.createElement("div"); w.id="helpWin";
-  w.innerHTML='<div class="hb"><button class="hx" id="helpX">✕</button><h3>ആസ്ട്രോറിയം ഉപയോഗിക്കുന്ന വിധം</h3><ul><li>ഫോൺ ആകാശത്തേക്ക് ചൂണ്ടുക — ആപ്പ് ആ ഭാഗത്തെ നക്ഷത്രങ്ങൾ കാണിക്കും (കോമ്പസ് ഓൺ ആയിരിക്കണം).</li><li>സ്ക്രീനിൽ വിരൽ കൊണ്ട് വലിച്ച് ആകാശം തിരിക്കാം; രണ്ട് വിരൽ കൊണ്ട് സൂം ചെയ്യാം.</li><li>നക്ഷത്രത്തിലോ രാശിയിലോ ഗ്രഹത്തിലോ തൊട്ടാൽ വിവരങ്ങൾ കാണാം. "കൂടുതൽ അറിയാൻ" അമർത്തിയാൽ വിശദമായ കഥയും ചിത്രങ്ങളും തുറക്കും; അടച്ചാൽ തിരികെ വരും.</li><li>മെനു ബട്ടൺ: വലത്തെ താഴത്തെ മൂലയിലെ വൃത്താകൃതിയിലുള്ള ☰ / ✕ ബട്ടൺ. ഇത് വശത്തെ ബട്ടൺ പാനൽ തുറക്കുന്നു (☰), അടയ്ക്കുന്നു (✕). തൊടാതിരുന്നാൽ പാനൽ തനിയെ അടയും.</li><li>പാനലിലെ ബട്ടണുകൾ: രാശി വരകൾ, ചിത്രം, പേരുകൾ, ചന്ദ്രൻ/ഗ്രഹങ്ങൾ, 27 നക്ഷത്രം, ലൊക്കേഷൻ (GPS). ആദ്യത്തെ 30 സെക്കൻഡ് പേരും കാണിക്കും, പിന്നെ ചിഹ്നം മാത്രം (ചിഹ്നത്തിൽ തൊട്ടാൽ പേര് കാണാം).</li><li>🌏 ഭൂമി ബട്ടൺ ഓഫ് ചെയ്താൽ ചക്രവാളത്തിന് താഴത്തെ ഭാഗവും കാണാം; സ്ക്രീൻ മുഴുവൻ ആകാശം കിട്ടും.</li><li>🕐 സമയം മാറ്റി മറ്റൊരു ദിവസത്തെ ആകാശം കാണാം.</li><li>ഗ്രഹങ്ങളുടെ ചിത്രങ്ങൾ യഥാർത്ഥ വലിപ്പത്തിന്റെ അനുപാതത്തിൽ (സ്കെയിലിൽ) അല്ല.</li></ul><div id="helpInfo" style="font-size:10px;color:#94a3b8;margin-bottom:8px"></div><button id="helpOk" class="active">മനസ്സിലായി</button></div>';
-  document.body.appendChild(w);
-  let ht=null; const closeH=()=>{ w.style.display="none"; clearTimeout(ht); }; 
-  $$("helpX").onclick=closeH; $$("helpOk").onclick=closeH; w.onclick=e=>{ if(e.target===w) closeH(); };
-  ht=setTimeout(closeH,30000);
-  // HUD (ഉയരം/ദിശ/RA/Dec) ക്ലോസ് ബട്ടൺ
-  const hx=$$("hudX"), hud=$$("hud");
-  hx.onclick=()=>{ SET.hud=false; try{saveSet()}catch{}; const c=$$("cHud"); if(c) c.checked=false; hx.style.display="none"; needs=true; };
-  setInterval(()=>{ hx.style.display=(SET.hud&&hud&&hud.style.display!=="none")?"block":"none"; const t=document.getElementById("ticker"); hx.style.top=((t&&t.style.display==="flex")?t.offsetHeight+2:2)+"px"; },500);
-  $$("footer").style.position="fixed";
-  // താഴത്തെ വിശദീകരണം: പേര് ഒഴികെ ക്ലോസ് / 30 സെക്കൻഡിൽ മറയും
-  const fx=$$("ftExtra"), fb=document.createElement("button"); fb.id="ftx"; fb.textContent="✕"; $$("footer").appendChild(fb);
-  const hideF=()=>{ fx.style.display="none"; fb.style.display="none"; try{setFH()}catch{} };
-  fb.onclick=hideF; setTimeout(hideF,30000);
-  // കൂടുതൽ വിവരങ്ങൾ ബട്ടൺ അമർത്തുമ്പോൾ വീണ്ടും കാണിക്കാനും, "?" ബട്ടൺ
-  const q=document.createElement("button"); q.id="helpBtn"; q.textContent="❓"; q.title="സഹായം";
-  q.onclick=()=>{ w.style.display="flex"; }; $$("toolbar").appendChild(q);
-})();
-
-// ===== patch15: ഗ്ലോസ്സറി — ഷീറ്റിൽ B="GLOSS" വരികൾ: C=English, D=ഇപ്പോഴത്തെ വാക്ക്, E=പുതിയ വാക്ക് =====
-let GLOSS=[]; const _gc=new Map(), _go=new WeakMap();
-const G=t=>{ if(!GLOSS.length||typeof t!=="string"||!t) return t; let r=_gc.get(t); if(r===undefined){ r=t; for(const [a,b] of GLOSS) if(r.includes(a)) r=r.split(a).join(b); _gc.set(t,r); } return r; };
-function gNode(n){ const v=n.nodeValue, rec=_go.get(n), src=(rec&&rec.out===v)?rec.orig:v, r=G(src); _go.set(n,{orig:src,out:r}); if(r!==v) n.nodeValue=r; }
-function gTree(root){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue; gNode(n); } }
-["fillText","strokeText","measureText"].forEach(k=>{ const f=CanvasRenderingContext2D.prototype[k]; CanvasRenderingContext2D.prototype[k]=function(t,...a){ return f.call(this,G(t),...a); }; });
-new MutationObserver(ms=>{ if(!GLOSS.length) return; ms.forEach(m=>{ if(m.type==="characterData") gNode(m.target); else m.addedNodes.forEach(n=>{ if(n.nodeType===3) gNode(n); else if(n.nodeType===1) gTree(n); }); }); }).observe(document.body,{childList:true,subtree:true,characterData:true});
-function sendGloss(){ const f=document.getElementById("infoFrame"); if(f&&f.contentWindow) f.contentWindow.postMessage({type:"aa-gloss",gloss:GLOSS},"*"); }
-window.addEventListener("message",e=>{ if(e.data&&e.data.type==="aa-ready") sendGloss(); });
-function setGloss(g){ GLOSS=g.sort((x,y)=>y[0].length-x[0].length); _gc.clear(); gTree(document.body); needs=true; sendGloss(); }
-function applyGloss(rows){
-  const g=rows.filter(r=>(r[1]||"").trim().toUpperCase()==="GLOSS"&&(r[3]||"").trim()&&(r[4]||"").trim()).map(r=>[r[3].trim(),r[4].trim()]);
-  try{ localStorage.setItem("aa_gloss",JSON.stringify(g)); }catch{}
-  setGloss(g);
-}
-try{ const g=JSON.parse(localStorage.getItem("aa_gloss")||"[]"); if(g.length) setGloss(g); }catch{}
-
-// ===== patch18: പരിപാടികൾ (ഇന്ന് രാത്രി), പങ്കിടൽ, ഭാഷ മാറ്റം, ഓഫ്‌ലൈൻ =====
-let EVENTS=[], LANGEN=false, GML=[], GEN=[];
-function setEvents(rows){
-  EVENTS=rows.filter(r=>(r[1]||"").trim().toUpperCase()==="EVENT").map(r=>{ const m=(r[2]||"").trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m?{d:new Date(+m[1],m[2]-1,+m[3]),t:(r[3]||"").trim(),l:(r[11]||"").trim()}:null; }).filter(e=>e&&e.t).sort((a,b)=>a.d-b.d);
-}
-window.evOpen=i=>{ const e=EVENTS[i]; if(e&&e.l) openStory({story:e.l,title:e.t}); };
-function eventsHTML(){
-  const t0=new Date(); t0.setHours(0,0,0,0);
-  const L=EVENTS.map((e,i)=>[e,i]).filter(([e])=>e.d>=t0&&e.d-t0<=30*864e5);
-  if(!L.length) return "";
-  return `<h3 style="margin-top:10px">📅 വരാനിരിക്കുന്ന പരിപാടികൾ</h3>`+L.map(([e,i])=>`<div style="margin:4px 0"><b>${e.d.getDate()}/${e.d.getMonth()+1}</b> • ${escS(e.t)}${e.l?` <a style="color:var(--accent);text-decoration:underline" onclick="evOpen(${i})">കൂടുതൽ അറിയാൻ</a>`:""}</div>`).join("");
-}
-const _th=tonightHTML; tonightHTML=function(){ return _th()+eventsHTML(); };
-let SHARE=null;
-const _s5=showInfo; showInfo=function(c){ _s5(c); SHARE={t:c.label||c.malayalam,h:"c="+c.abbr}; };
-const _b5=showBody; showBody=function(b){ _b5(b); SHARE={t:bodyLabel(b),h:"b="+b.key}; };
-const _ag=applyGloss; applyGloss=function(rows){
-  _ag(rows); GML=GLOSS.slice();
-  GEN=rows.filter(r=>(r[1]||"").trim().toUpperCase()==="GLOSS"&&(r[3]||"").trim()&&(r[2]||"").trim()&&!(r[2]||"").startsWith("(")).map(r=>[r[3].trim(),r[2].trim()]);
-  try{ localStorage.setItem("aa_gen",JSON.stringify(GEN)); }catch{}
-  if(LANGEN) setGloss(GEN.slice());
-};
-try{ LANGEN=localStorage.getItem("aa_lang")==="en"; if(LANGEN){ GEN=JSON.parse(localStorage.getItem("aa_gen")||"[]"); GML=JSON.parse(localStorage.getItem("aa_gloss")||"[]"); if(GEN.length) setGloss(GEN.slice()); } }catch{}
-(function(){
-  const tb=$("toolbar"), mk=(id,ic,t,f)=>{ const b=document.createElement("button"); b.id=id; b.textContent=ic; b.title=t; b.onclick=f; tb.appendChild(b); };
-  mk("shareBtn","🔗","പങ്കിടുക",()=>{
-    const open=$("infoCard").classList.contains("show")&&SHARE, u=location.href.split("#")[0]+(open?"#"+SHARE.h:""), t=open?SHARE.t:"ആസ്ട്രോറിയം";
-    if(navigator.share) navigator.share({title:t,text:t+" — ആസ്ട്രോറിയം",url:u}).catch(()=>{});
-    else if(navigator.clipboard) navigator.clipboard.writeText(u).then(()=>toast("ലിങ്ക് കോപ്പി ചെയ്തു"));
-    else prompt("ലിങ്ക്",u);
-  });
-  mk("langBtn","🌐","English / മലയാളം",()=>{
-    if(!GEN.length){ toast("ഷീറ്റ് ലോഡ് ആയിട്ടില്ല"); return; }
-    LANGEN=!LANGEN; try{ localStorage.setItem("aa_lang",LANGEN?"en":"ml"); }catch{}
-    setGloss((LANGEN?GEN:GML).slice()); toast(LANGEN?"English":"മലയാളം");
-  });
-  const m=location.hash.match(/^#([cb])=([\w-]+)/);
-  if(m) setTimeout(()=>{
-    if(m[1]==="c"){ const c=cons.find(x=>x.abbr===m[2]); if(c){ c.checked=true; try{renderChecklist();}catch{} goTo(c.ra,c.dec,true); showInfo(c); } }
-    else { const b=bodies.find(x=>x.key===m[2]); if(b){ goTo(b.ra,b.dec,false); showBody(b); } }
-  },1800);
-  if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
-})();
-
-// ===== patch16: ടൂൾബാറിൽ ആദ്യ 30 സെക്കൻഡ് പേരുകൾ =====
-(function(){
-  const st=document.createElement("style");
-  st.textContent=".toolbar.lbl{width:auto;align-items:stretch}.toolbar{justify-content:flex-start}.toolbar.lbl{gap:4px}.toolbar.lbl button{width:auto;height:30px;padding:0 12px;font-size:13px;white-space:nowrap;text-align:left}.stx{margin-top:6px;white-space:normal}";
-  document.head.appendChild(st);
-  const tb=document.getElementById("toolbar"), orig=new Map();
-  tb.querySelectorAll("button").forEach(b=>{ const t=b.textContent.trim(); if(b.title&&b.title!==t){ orig.set(b,b.textContent); b.textContent=t+" "+b.title; } });
-  tb.classList.add("lbl");
-  tb.scrollTop=0;
-  setTimeout(()=>{ orig.forEach((t,b)=>{ b.textContent=t; }); tb.classList.remove("lbl"); tb.scrollTop=0; },Math.max(1000,30000-(Date.now()-APP_T0)));
-})();
-
-// ===== patch17: ഇന്നത്തെ പ്രത്യേകത — സ്ക്രോൾ അറിയിപ്പ് (ഷീറ്റ്: O=Notice, P=Notice_Link; ഏറ്റവും താഴത്തെ O വരി കാണിക്കും) =====
-let tkClosed=false;
-(function(){
-  const st=document.createElement("style");
-  st.textContent="#ticker{display:none;align-items:center;gap:6px;padding:3px 8px;font-size:12px;background:rgba(251,191,36,.16);border-bottom:1px solid var(--border);cursor:pointer}#ticker .tk-win{overflow:hidden;flex:1;white-space:nowrap}#tkIn{display:inline-block;padding-left:100%;animation:tkmove var(--tkd,20s) linear infinite}#tkIn a{color:var(--accent2,#fbbf24);text-decoration:underline;font-weight:700}#ticker .tk-win:active #tkIn{animation-play-state:paused}@keyframes tkmove{to{transform:translateX(-100%)}}#tkX{padding:0 6px;font-size:11px;flex:none}";
-  document.head.appendChild(st);
-  const ft=document.getElementById("footer"), tk=document.createElement("div"); tk.id="ticker";
-  tk.innerHTML='<span>📢</span><div class="tk-win"><span id="tkIn"></span></div><button id="tkX">✕</button>';
-  ft.insertBefore(tk,ft.firstChild);
-  document.getElementById("tkX").onclick=e=>{ e.stopPropagation(); tkClosed=true; tk.style.display="none"; setFH(); };
-  tk.onclick=()=>{ if(tk.dataset.link) openStory({story:tk.dataset.link,title:"ഇന്നത്തെ പ്രത്യേകത"}); };
-})();
-function setNotice(rows,hdr){
-  const tk=document.getElementById("ticker"); if(!tk) return;
-  const hn=(hdr||[]).map(h=>(h||"").toLowerCase().replace(/[\s_\-]/g,"")); let ni=hn.findIndex(h=>["notice","scroll","ticker","todayspecial","announcement"].includes(h)); if(ni<0) ni=14; const li=ni+1;
-  let r=null; for(let i=rows.length-1;i>=0;i--){ if((rows[i][ni]||"").trim()){ r=rows[i]; break; } }
-  if(location.hash==="#debug") alert("ഷീറ്റ് വരികൾ: "+rows.length+"\nതലക്കെട്ടുകൾ: "+(hdr||[]).join(", ")+"\nNotice കോളം: "+String.fromCharCode(65+ni)+"\nകണ്ടത്: "+(r?r[ni].slice(0,60):"ഒന്നുമില്ല"));
-  window.SHEETINFO="ഷീറ്റ്: "+rows.length+" വരികൾ • അറിയിപ്പ്: "+(r?"ഉണ്ട്":"ഇല്ല")+" • കോളം "+String.fromCharCode(65+ni)+(window.SHEETSRC||"");
-  if(!r||tkClosed){ tk.style.display="none"; setFH(); return; }
-  const tx=r[ni].trim().replace(/\s+/g," "), ln=(r[li]||"").trim(), inn=document.getElementById("tkIn");
-  inn.textContent=tx+(ln?"   ➜   ":""); tk.dataset.link=ln;
-  if(ln){ const a=document.createElement("a"); a.textContent="കൂടുതൽ അറിയാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക"; inn.appendChild(a); }
-  inn.style.setProperty("--tkd",Math.max(12,Math.round((tx.length+40)*0.22))+"s");
-  tk.style.display="flex"; setFH();
-}
-
-setInterval(()=>{ const h=document.getElementById("helpInfo"); if(h) h.textContent=window.SHEETINFO||"ഷീറ്റ്: ലോഡ് ചെയ്യുന്നു..."; },1000);
-window.addEventListener("message",e=>{
-  const d=e.data, f=document.querySelector("#storyBody iframe");
-  if(!d||d.type!=="aa-goto"||!f||e.source!==f.contentWindow) return;
-  $("storyClose").click();
-  if(d.kind==="c"){ const c=cons.find(x=>x.abbr===d.key); if(c){ c.checked=true; try{renderChecklist();}catch{} goTo(c.ra,c.dec,true); showInfo(c); } }
-  else if(d.kind==="b"){ const b=bodies.find(x=>x.key===d.key); if(b){ goTo(b.ra,b.dec,false); showBody(b); } }
-  else if(d.kind==="n"){ const n=NAK[+d.key-1]; if(n){ goTo(n[2],n[3],true); showNakInfo(n); } }
-});
-// ===== പേരിന് അടുത്തുള്ള ബ്ലോക്ക്: സമയം ⚙ | 🧭 | 🔭 | 🔍 =====
-function clockText(){ const d=new Date(Date.now()); return `${d.getDate()}/${d.getMonth()+1} ${fmt(d.getTime())}`; }
-function tickClock(){
-  $("clkT").textContent=(TOFF?"⏱ ":"")+clockText();
-  $("clk").classList.toggle("shift",!!TOFF);
-  $("clk").title=TOFF?"സമയം മാറ്റിയിരിക്കുന്നു: ഇപ്പോഴത്തെ സമയത്തിലേക്ക് മടങ്ങാൻ അമർത്തുക":"ഇപ്പോഴത്തെ സമയം";
-  $("qComp").classList.toggle("active",$("compassBtn").classList.contains("active"));
-  $("qSrch").classList.toggle("active",$("searchBtn").classList.contains("active"));
-  $("qTon").classList.toggle("active",$("tonightBtn").classList.contains("active"));
-  setFH();
-}
-$("clk").onclick=e=>{ if(e.target.id==="clkGear") return; if(TOFF){ TOFF=0; needs=true; tickClock(); toast("ഇപ്പോഴത്തെ സമയം"); } };
-$("clkGear").onclick=e=>{ e.stopPropagation(); $("timeBtn").click(); };
-$("qComp").onclick=()=>{ $("compassBtn").click(); setTimeout(()=>{ tickClock(); toast("കോമ്പസ് : "+($("compassBtn").classList.contains("active")?"ഓൺ":"ഓഫ്")); },80); };
-$("qTon").onclick=()=>{ $("tonightBtn").click(); setTimeout(tickClock,40); };
-$("qSrch").onclick=()=>{ $("searchBtn").click(); setTimeout(tickClock,40); };
-setInterval(tickClock,1000); tickClock();
-</script>
-</body>
-</html>
+ Mercury:d=>kep(48.3313+3.24587e-5*d,7.0047+5e-8*d,29.1241+1.01444e-5*d,0.387098,0.205635+5.59e-10*d,rev(168.6562+4.0923344368*d)),
+ Venus:d=>kep(76.6799+2.4659e-5*d,3.3946+2.75e-8*d,54.891+1.38374e-5*d,0.72333,0.006773-1.302e-9*d,rev(48.0052+1.6021302244*d)),
+ Mars:d=>kep(49.5574+2.11081e-5*d,1.8497-1.78e-8*d,286.5016+2.92961e-5*d,1.523688,0.093405+2.516e-9*d,rev(18.6021+0.5240207766*d)),
+ Jupiter:d=>kep(100.4542+2.76854e-5*d,1.303-1.557e-7*d,273.8777+1.64505e-5*d,5.20256,0.048498+4.469e-9*d,rev(19.895+0.0830853001*d)),
+ Saturn:d=>kep(113.6634+2.3898e-5*d,2.4886-1.081e-7*d,339.3939+2.97661e-5*d,9.55475,0.055546-9.499e-9*d,rev(316.967+0.0334442282*d))};
+const ML={Mercury:"ബുധൻ",Venus:"ശുക്രൻ",Mars:"ചൊവ്വ",Jupiter:"വ്യാഴം",Saturn:"ശനി",Moon:"ചന്ദ്രൻ",Sun:"സൂര്യൻ"};
+function sunPos(d){const w=282.9404+4.70935e-5*d,e=0.016709-1.151e-9*d,M=rev(356.047+0.9856002585*d),E=M+e/D*S(M)*(1+e*C(M)),xv=C(E)-e,yv=Math.sqrt(1-e*e)*S(E),v=Math.atan2(yv,xv)/D,r=Math.hypot(xv,yv),l=v+w;return{x:r*C(l),y:r*S(l),l:rev(l),M}}
+function eq(x,y,z,d){const ob=23.4393-3.563e-7*d,ye=y*C(ob)-z*S(ob),ze=y*S(ob)+z*C(ob);return{ra:rev(Math.atan2(ye,x)/D),de:Math.atan2(ze,Math.hypot(x,ye))/D}}
+function bodies(t){const d=jd(t)-2451543.5,sn=sunPos(d),out=[];
+ for(const k in EL){const o=EL[k](d);let l=o.l,la=0,r=o.r;
+  const Mj=rev(19.895+0.0830853001*d),Ms=rev(316.967+0.0334442282*d);
+  if(k=="Jupiter")l+=-0.332*S(2*Mj-5*Ms-67.6)-0.056*S(2*Mj-2*Ms+21)+0.042*S(3*Mj-5*Ms+21)-0.036*S(Mj-2*Ms)+0.022*C(Mj-Ms)+0.023*S(2*Mj-3*Ms+52)-0.016*S(Mj-5*Ms-69);
+  if(k=="Saturn"){l+=0.812*S(2*Mj-5*Ms-67.6)-0.229*C(2*Mj-4*Ms-2)+0.119*S(Mj-2*Ms-3)+0.046*S(2*Mj-6*Ms-69)+0.014*S(Mj-3*Ms+32);la=-0.02*C(2*Mj-4*Ms-2)+0.018*S(2*Mj-6*Ms-49)}
+  const xh=r*(C(o.N)*C(l)-S(o.N)*S(l)*C(o.i)),yh=r*(S(o.N)*C(l)+C(o.N)*S(l)*C(o.i)),zh=r*S(l)*S(o.i)+r*S(la)*0;
+  const e=eq(xh+sn.x,yh+sn.y,zh+(la?r*S(la):0),d);out.push({n:k,ml:ML[k],k:2,...e,mg:0})}
+ // ചന്ദ്രൻ
+ const N=125.1228-0.0529538083*d,i=5.1454,w=318.0634+0.1643573223*d,Mm=rev(115.3654+13.0649929509*d),mo=kep(N,i,w,60.2666,0.0549,Mm);
+ const Lm=N+w+Mm,Ls=sn.l,D2=Lm-Ls,F=Lm-N,Ms2=sn.M;let ml=mo.l;let mr=mo.r;
+ ml+=-1.274*S(Mm-2*D2)+0.658*S(2*D2)-0.186*S(Ms2)-0.059*S(2*Mm-2*D2)-0.057*S(Mm-2*D2+Ms2)+0.053*S(Mm+2*D2)+0.046*S(2*D2-Ms2)+0.041*S(Mm-Ms2)-0.035*S(D2)-0.031*S(Mm+Ms2)-0.015*S(2*F-2*D2)+0.011*S(Mm-4*D2);
+ const mla=-0.173*S(F-2*D2)-0.055*S(Mm-F-2*D2)-0.046*S(Mm+F-2*D2)+0.033*S(F+2*D2)+0.017*S(2*Mm+F);mr+=-0.58*C(Mm-2*D2)-0.46*C(2*D2);
+ const xm=mr*C(ml)*C(mla),ym=mr*S(ml)*C(mla),zm=mr*S(mla);const em=eq(xm,ym,zm,d);out.push({n:"Moon",ml:ML.Moon,k:2,...em,mg:0,par:Math.asin(1/mr)/D});
+ const es=eq(sn.x,sn.y,0,d);out.push({n:"Sun",ml:ML.Sun,k:3,...es,mg:0});return out}
+// ---- സ്ഥാനം/സമയം ----
+let loc=JSON.parse(localStorage.getItem("as_loc")||"null")||{lat:11.963728,lon:75.511058,src:"കോവൂർ, കണ്ണൂർ (സ്ഥിരം)"};
+let st={mag:+(localStorage.getItem("as_mag")||4),dso:+(localStorage.getItem("as_dso")||8),fov:60,manual:false,man:{az:180,alt:45},sens:null,off:{az:0,alt:0},aligned:false,mode:"idle",tgt:null,cnt:0,alStar:null};
+function horiz(o,gmst){const H=(gmst+loc.lon-o.ra)*D,f=loc.lat*D,d=o.de*D;const sa=Math.sin(d)*Math.sin(f)+Math.cos(d)*Math.cos(f)*Math.cos(H);let alt=Math.asin(sa)/D;const az=rev(Math.atan2(-Math.cos(d)*Math.sin(H),Math.sin(d)*Math.cos(f)-Math.cos(d)*Math.sin(f)*Math.cos(H))/D);
+ if(o.par)alt-=o.par*Math.cos(alt*D);return{az,alt}}
+let OBJ=ALL,CLN=[];
+function refresh(){const t=Date.now(),J=jd(t),T=(J-2451545)/365.25,gm=rev(280.46061837+360.98564736629*(J-2451545)),bd=bodies(t);
+ for(const o of ALL){if(o.k===0||o.k===1){const p=prec(o,T),h=horiz(p,gm);o.az=h.az;o.alt=h.alt}}
+ for(const b of bd){const o=PL.find(p=>p.n===b.n),h=horiz(b,gm);o.ra=b.ra;o.de=b.de;o.az=h.az;o.alt=h.alt}
+ CLN=LN.map(l=>{const a=horiz(prec(l.a,T),gm),b=horiz(prec(l.b,T),gm);return{a,b}});
+ CN.forEach(c=>{const h=horiz(prec(c,T),gm);c.az=h.az;c.alt=h.alt});}
+// ---- സെൻസർ ----
+let sv=null;
+function onOri(e){if(e.alpha==null||e.beta==null)return;let al=e.alpha;if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))al=360-e.webkitCompassHeading;const a=al*D,b=e.beta*D,E=-Math.cos(b)*Math.sin(a),N=Math.cos(a)*Math.cos(b),U=Math.sin(b);
+ if(!sv)sv=[E,N,U];else{const k=.25;sv=[sv[0]+(E-sv[0])*k,sv[1]+(N-sv[1])*k,sv[2]+(U-sv[2])*k]}
+ st.sens={az:rev(Math.atan2(sv[0],sv[1])/D),alt:Math.asin(Math.max(-1,Math.min(1,sv[2]/Math.hypot(...sv))))/D};}
+function startSens(){const ev=("ondeviceorientationabsolute" in window)?"deviceorientationabsolute":"deviceorientation";window.addEventListener(ev,onOri,true)}
+async function askSens(){try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")return msg("അനുമതി നിരസിച്ചു",1500)}startSens();msg("സെൻസർ ഓൺ",1200)}catch(e){msg("സെൻസർ ലഭ്യമല്ല",1500)}}
+const cur=()=>{const s=st.manual||!st.sens?st.man:st.sens;return{az:rev(s.az+st.off.az),alt:s.alt+st.off.alt}};
+// ---- വര ----
+let W,H,k,cen;const wr=a=>((a+540)%360)-180;
+function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}addEventListener("resize",rs);rs();
+function proj(o,c){const A=o.az*D,L=o.alt*D,a0=c.az*D,l0=c.alt*D,v=[Math.cos(L)*Math.sin(A),Math.cos(L)*Math.cos(A),Math.sin(L)],
+ r=[Math.cos(a0),-Math.sin(a0),0],u=[-Math.sin(l0)*Math.sin(a0),-Math.sin(l0)*Math.cos(a0),Math.cos(l0)],f=[Math.cos(l0)*Math.sin(a0),Math.cos(l0)*Math.cos(a0),Math.sin(l0)],
+ dt=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],z=dt(v,f);if(z<.05)return null;return{x:W/2+k*dt(v,r)/z,y:H/2-k*dt(v,u)/z}}
+function draw(){const c=cur(),dp=devicePixelRatio;k=(W/2)/Math.tan(st.fov/2*D);x.fillStyle="#050811";x.fillRect(0,0,W,H);
+ x.font=`${12*dp}px "Noto Sans Malayalam",sans-serif`;x.textBaseline="middle";
+ const hz=[];for(let a=0;a<360;a+=2)hz.push(proj({az:a,alt:0},c));x.strokeStyle="rgba(251,191,36,.35)";x.lineWidth=dp;x.beginPath();let pen=false;hz.forEach(p=>{if(!p){pen=false;return}pen?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y);pen=true});x.stroke();
+ if(FL.ln){x.strokeStyle="rgba(250,204,21,.4)";x.beginPath();for(const l of CLN){if(l.a.alt<-5&&l.b.alt<-5)continue;const p=proj(l.a,c),q=proj(l.b,c);if(!p||!q)continue;if(Math.abs(p.x-q.x)>W||Math.abs(p.y-q.y)>H)continue;x.moveTo(p.x,p.y);x.lineTo(q.x,q.y)}x.stroke()}
+ if(FL.cn&&st.fov>25){x.fillStyle="rgba(250,204,21,.7)";x.textAlign="center";for(const q of CN){if(q.alt<0)continue;const p=proj(q,c);if(p)x.fillText(q.ml?(q.ml.includes("(")?q.ml:q.ml+" · "+q.n):q.n,p.x,p.y)}x.textAlign="left"}
+ st.hit=[];
+ for(const o of ALL){if(o.alt<-2)continue;if(o.k===0&&o.mg>st.mag)continue;if(o.k===1&&(o.mg>st.dso||!FL[o.t]))continue;const p=proj(o,c);if(!p||p.x<-20||p.x>W+20||p.y<-20||p.y>H+20)continue;let r,col;
+  if(o.k===0){r=Math.max(1,(5.2-o.mg)*1.25)*dp;col="#fff"}else if(o.k===1){r=Math.max(5,Math.min(14,(o.sz||5)*k*D/60/dp*.5))*dp;col="#38bdf8"}else{r=(o.n=="Moon"||o.n=="Sun"?9:6)*dp;col="#fbbf24"}
+  x.fillStyle=col;x.strokeStyle=col;x.lineWidth=dp;x.beginPath();
+  if(o.k===1){if(o.t=="Ga")x.ellipse(p.x,p.y,r*1.3,r*.7,-.5,0,7);else if(o.t=="Ne")x.rect(p.x-r,p.y-r,2*r,2*r);else{x.arc(p.x,p.y,r,0,7);if(o.t=="Gc"){x.moveTo(p.x-r,p.y);x.lineTo(p.x+r,p.y);x.moveTo(p.x,p.y-r);x.lineTo(p.x,p.y+r)}else x.setLineDash([3*dp,3*dp])}x.stroke();x.setLineDash([])}else{x.arc(p.x,p.y,r,0,7);x.fill()}
+  const lab=o.k>1||(o.k===0&&o.n&&FL.nm&&(o.mg<2.6||st.fov<40))||(o.k===1&&(((/^M\d/.test(o.n)||o.n2)&&(o.mg<7||st.fov<25))||st.fov<10));
+  if(lab){x.fillStyle=o.k===1?"#7dd3fc":o.k>1?"#fcd34d":"#cbd5e1";x.fillText((o.ml?o.ml+" · ":"")+(o.n2&&o.k===1&&st.fov<25?o.n2:o.n),p.x+r+4*dp,p.y)}
+  if(o.k!==0||o.n)st.hit.push({o,p})}
+ if(st.tgt){const t=st.tgt,p=proj(t,c);x.strokeStyle="#f43f5e";x.lineWidth=2*dp;
+   if(p){x.beginPath();x.arc(p.x,p.y,12*dp,0,7);x.stroke()}
+   let dx,dy;if(p){dx=p.x-W/2;dy=p.y-H/2}else{dx=1;dy=0}const L=Math.hypot(dx,dy)||1,m=Math.min(L,Math.min(W,H)*.45);
+   x.beginPath();x.setLineDash([8*dp,6*dp]);x.moveTo(W/2,H/2);x.lineTo(W/2+dx/L*m,H/2+dy/L*m);x.stroke();x.setLineDash([]);
+   const dA=wr(t.az-c.az),dL=t.alt-c.alt;$("info").innerHTML=`<b>${t.ml?t.ml+" · ":""}${t.n||"നക്ഷത്രം"}${t.n2?" ("+t.n2+")":""}</b>${t.t?" · "+TY[t.t]:""}${t.k===0?" · mag "+t.mg:""} &nbsp; ഉയരം ${t.alt.toFixed(1)}° · ദിശ ${t.az.toFixed(1)}°`+(t.alt<0?" <span style='color:#f43f5e'>(ചക്രവാളത്തിന് താഴെ)</span>":"")+`<div id="dd">ഉയരം ${dL>=0?"+":""}${dL.toFixed(1)}° ${Math.abs(dL)<.3?"✓":dL>0?"↑ മുകളിലേക്ക്":"↓ താഴേക്ക്"} &nbsp; ദിശ ${dA>=0?"+":""}${dA.toFixed(1)}° ${Math.abs(dA)<.3?"✓":dA>0?"→ വലത്":"← ഇടത്"}</div>`}
+ x.strokeStyle=st.aligned?"#22c55e":"#94a3b8";x.lineWidth=1.5*dp;const R=14*dp;x.beginPath();x.moveTo(W/2-R*2,H/2);x.lineTo(W/2-R/2,H/2);x.moveTo(W/2+R/2,H/2);x.lineTo(W/2+R*2,H/2);x.moveTo(W/2,H/2-R*2);x.lineTo(W/2,H/2-R/2);x.moveTo(W/2,H/2+R/2);x.lineTo(W/2,H/2+R*2);x.stroke();x.beginPath();x.arc(W/2,H/2,R,0,7);x.stroke();
+ $("alignBtn").textContent=st.mode=="pick"?"തൊടുക…":st.mode=="wait"?"⏱ "+st.cnt:st.aligned?"◎ ✓":"◎ ✗ അലൈൻ";
+ requestAnimationFrame(draw)}
+// ---- ഇടപെടൽ ----
+function msg(t,ms){const m=$("msg");m.textContent=t;m.style.display="block";clearTimeout(msg.t);if(ms)msg.t=setTimeout(()=>m.style.display="none",ms)}
+function pick(px,py){let b=null,bd=40*devicePixelRatio;for(const h of st.hit||[]){const d=Math.hypot(h.p.x-px,h.p.y-py);if(d<bd){bd=d;b=h.o}}return b}
+let drag=null,moved=0;
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};moved=0});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(st.manual&&moved>6){const f=st.fov/innerWidth;st.man.az=rev(st.man.az-dx*f);st.man.alt=Math.max(-90,Math.min(90,st.man.alt+dy*f))}drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener("pointerup",e=>{drag=null;if(moved>6)return;const o=pick(e.clientX*devicePixelRatio,e.clientY*devicePixelRatio);if(!o)return;
+ if(st.mode=="pick"){startAlign(o)}else{st.tgt=o;$("s").value=""}});
+function startAlign(o){st.mode="wait";st.alStar=o;st.cnt=3;msg((o.ml||o.n)+" — 3 സെക്കൻഡ് അനങ്ങാതെ",0);const iv=setInterval(()=>{st.cnt--;if(st.cnt<=0){clearInterval(iv);const s=st.manual||!st.sens?st.man:st.sens,t=o;st.off={az:wr(t.az-s.az),alt:t.alt-s.alt};st.aligned=true;st.mode="idle";msg("അലൈൻഡ് ✓",1200)}},1000)}
+$("alignBtn").onclick=()=>{if(st.mode=="idle"){if(!st.sens&&!st.manual)msg("സെൻസർ ഇല്ല — ✋ ഉപയോഗിക്കുക",1800);st.mode="pick";msg("അലൈൻ ചെയ്യാനുള്ള നക്ഷത്രത്തിൽ തൊടുക",2500)}else{st.mode="idle";msg("",1)}};
+const setF=v=>{st.fov=Math.max(2,Math.min(120,v));$("fov").textContent=Math.round(st.fov)+"°"};
+$("fm").onclick=()=>setF(st.fov*1.4);$("fp").onclick=()=>setF(st.fov/1.4);
+$("hand").onclick=function(){st.manual=!st.manual;this.classList.toggle("on",st.manual);if(st.manual&&st.sens)st.man={az:cur().az,alt:cur().alt},st.off={az:0,alt:0};msg(st.manual?"മാനുവൽ: സ്ക്രീൻ വലിച്ച് തിരിക്കുക":"സെൻസർ മോഡ്",1500)};
+$("gear").onclick=()=>{const s=$("set");s.style.display=s.style.display=="block"?"none":"block"};
+$("hman").onclick=()=>{$("help").style.display="none";$("manWin").style.display="flex"};$("manX").onclick=()=>$("manWin").style.display="none";$("q").onclick=()=>$("help").style.display="flex";$("hok").onclick=()=>{$("help").style.display="none";localStorage.setItem("as_help","1")};
+if(localStorage.getItem("as_help"))$("help").style.display="none";
+const bump=(id,key,d,mn,mx)=>{$(id).onclick=()=>{st[key]=Math.max(mn,Math.min(mx,st[key]+d));$(key=="mag"?"sm":"dm").textContent=st[key];localStorage.setItem("as_"+key,st[key]);refresh()}};
+bump("smm","mag",-.5,0,6);bump("smp","mag",.5,0,6);bump("dmm","dso",-1,3,12);bump("dmp","dso",1,3,12);$("sm").textContent=st.mag;$("dm").textContent=st.dso;
+$("night").onchange=e=>document.documentElement.classList.toggle("night",e.target.checked);
+$("reset").onclick=()=>{st.off={az:0,alt:0};st.aligned=false;st.tgt=null;st.mode="idle";$("info").textContent="ലക്ഷ്യം തിരഞ്ഞെടുക്കാൻ ആകാശത്തിൽ ഒരു വസ്തുവിൽ തൊടുക അല്ലെങ്കിൽ താഴെ തിരയുക."};
+$("sens").onclick=askSens;
+let wl=null;$("wake").onchange=async e=>{try{if(e.target.checked)wl=await navigator.wakeLock.request("screen");else if(wl){wl.release();wl=null}}catch{msg("ലഭ്യമല്ല",1200)}};
+const showLoc=()=>$("loc").textContent=`${loc.src}: ${loc.lat.toFixed(3)}°, ${loc.lon.toFixed(3)}°`;
+$("gps").onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{loc={lat:p.coords.latitude,lon:p.coords.longitude,src:"GPS"};localStorage.setItem("as_loc",JSON.stringify(loc));showLoc();refresh()},()=>msg("GPS കിട്ടിയില്ല",1500),{enableHighAccuracy:true,timeout:10000});
+const nm=o=>[o.n,o.n2,o.ml].filter(Boolean).join(" ").toLowerCase().replace(/\s+/g,"");
+function lookup(v){v=v.trim().toLowerCase().replace(/\s+/g,"");if(!v)return null;return ALL.find(o=>o.n&&o.n.toLowerCase().replace(/\s+/g,"")==v)||ALL.find(o=>nm(o).includes(v)&&(o.n||o.ml))}
+function find(){const o=lookup($("s").value);if(o){st.tgt=o;$("s").blur()}else msg("കണ്ടില്ല",1200)}
+let WL=(localStorage.getItem("as_wl")||"M41, M47, M44, M45, M42, M31, M13").split(/[,\n]+/).map(s=>s.trim()).filter(Boolean),wi=-1;
+function wlGo(d){if(!WL.length)return;wi=(wi+d+WL.length)%WL.length;const o=lookup(WL[wi]);if(o){st.tgt=o;msg(WL[wi],900)}else msg(WL[wi]+" കണ്ടില്ല",1200)}
+$("wp").onclick=()=>wlGo(-1);$("wn").onclick=()=>wlGo(1);
+$("wedit").onclick=()=>{const v=prompt("കാണേണ്ട വസ്തുക്കളുടെ പട്ടിക (കോമ ഇട്ട്):",WL.join(", "));if(v!==null){WL=v.split(/[,\n]+/).map(s=>s.trim()).filter(Boolean);localStorage.setItem("as_wl",WL.join(", "));wi=-1}};
+document.querySelectorAll("#flt input").forEach(i=>{i.checked=!!FL[i.dataset.f];i.onchange=()=>{FL[i.dataset.f]=i.checked?1:0;localStorage.setItem("as_fl",JSON.stringify(FL))}});
+$("go").onclick=find;$("s").addEventListener("keydown",e=>e.key=="Enter"&&find());
+// തുടക്കം
+refresh();setInterval(refresh,5000);showLoc();
+$("dl").innerHTML=ALL.filter(o=>o.k>1||(o.n&&(o.k===1||o.mg<3.5))).map(o=>`<option value="${o.n}">${o.ml||o.n2||""}</option>`).join("");
+if(typeof DeviceOrientationEvent!=="undefined"&&!DeviceOrientationEvent.requestPermission)startSens();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+draw();
+</script></body></html>
