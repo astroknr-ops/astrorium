@@ -10,8 +10,9 @@
 <meta name="theme-color" content="#050811">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ആസ്ട്രോറിയം (AASTRORIUM) — ആസ്ട്രോകേരളയുടെ നക്ഷത്ര നിരീക്ഷണ സഹായി</title>
 <style>
 :root{--bg:#050811;--panel:rgba(11,18,36,.92);--border:rgba(148,163,184,.22);--accent:#38bdf8;--accent2:#fbbf24;--text:#f1f5f9;--muted:#94a3b8}
@@ -776,7 +777,6 @@ const FULLPREF=()=>{ try{ return localStorage.getItem("aa_full")!=="0"; }catch{ 
 function goFull(){ const el=document.documentElement; try{ if(!document.fullscreenElement&&el.requestFullscreen) el.requestFullscreen({navigationUI:"hide"}).catch(()=>{}); }catch{} }
 $("toggleFullBtn").onclick=function(){ try{ if(document.fullscreenElement){ document.exitFullscreen(); localStorage.setItem("aa_full","0"); } else { goFull(); localStorage.setItem("aa_full","1"); } }catch{} };
 document.addEventListener("fullscreenchange",()=>{ $("toggleFullBtn").classList.toggle("active",!!document.fullscreenElement); needs=true; });
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 // ===== ക്രമീകരണം, ഗ്രിഡ്, ഗ്രഹ ചിത്രം =====
 $("drawerClose").onclick=()=>{ $("drawer").classList.add("hidden"); $("toggleDrawerBtn").classList.remove("active"); };
 const saveSet=()=>{ try{localStorage.setItem("aa_set",JSON.stringify(SET))}catch{} };
